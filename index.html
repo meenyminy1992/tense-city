@@ -624,6 +624,13 @@ body.inIfv #hud,body.inIfv #trk,body.inIfv .toast{visibility:hidden}
 #hsGate ol{text-align:left;font-size:14px;line-height:1.55;margin:10px 0;padding-left:22px}#hsGate li{margin:5px 0}#hsGate .hsK{display:inline-block;background:rgba(255,255,255,.12);border-radius:6px;padding:0 5px}
 #hsGate .hsNote{font-size:12.5px;opacity:.85;border-top:1px dashed rgba(255,255,255,.2);padding-top:8px;margin-top:10px}#hsGate .rbtn{width:auto;margin:6px auto}
 @media (max-height:500px){#hsGate .hsBox{max-width:760px;display:grid;grid-template-columns:auto 1fr;gap:0 14px;text-align:left}#hsGate .hsIco{grid-row:1/span 2;width:52px;height:52px}#hsGate h2{margin:0;font-size:17px}#hsGate p,#hsGate ol,#hsGate .hsNote,#hsGate .rbtn{grid-column:1/-1}#hsGate ol{margin:6px 0;columns:2;column-gap:24px}}
+/* ⚔ battle: equal-size info chips and buttons */
+#wBattle .bchips{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;font-size:11px!important}
+#wBattle .bchips span{display:flex;align-items:center;justify-content:center;gap:4px;min-height:26px;padding:3px 8px!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#wBattle .bchips span .combo{display:inline;padding:0 6px;margin-left:2px;font-size:10px;min-height:0}
+#wBattle .bchips .wide{grid-column:1/-1;font-weight:500}
+#wBattle .brow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+#wBattle .brow .rbtn{width:100%;margin:0;text-align:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -4559,14 +4566,14 @@ function renderQ(){
   B.tMax=B.baseT+(q.type==="type"?10:0);B.tLeft=B.tMax;B.timing=true;B.lastSec=null;
   const need=Math.ceil(B.qs.length*.6),mi=Math.round(Math.max(0,1-B.correct/need)*100);
   openWin("wBattle",`⚔ ${z.boss?"MVP BOSS · ":""}${z.monster.name}`,
-   `<div class="chipline"><span>Question ${B.i+1} / ${B.qs.length}</span><span>✔ ${B.correct} correct${B.combo>=2?`<span class="combo">🔥 x${B.combo}</span>`:""}</span><span class="hot">☣ Monster intensity ${mi}%</span><span>${z.tense}</span>${B.practice?"<span>Practice</span>":""}</div>
+   `<div class="chipline bchips"><span>📝 Question ${B.i+1} / ${B.qs.length}</span><span>✔ ${B.correct} correct${B.combo>=2?`<span class="combo">🔥 x${B.combo}</span>`:""}</span><span class="hot">☣ Monster intensity ${mi}%</span><span class="wide">📘 ${z.tense}${B.practice?" · Practice":""}</span></div>
     <div class="rbar" style="margin-top:8px;height:6px"><i style="width:${mi}%;background:linear-gradient(90deg,#84cc16,#ef4444)"></i></div>
     <div class="qtxt">${q.q.replace("___","<span class='blank'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>")}</div><div id="hint"></div>
     ${opts?`<div class="opts">${opts.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`
       :`<div class="row"><input class="ti" id="ta" placeholder="Type your answer..." autocomplete="off" style="flex:1;min-width:180px"><button class="rbtn gold" id="tsub">Attack ⚔</button></div>`}
     ${pressure()?`<div class="timer" id="qtW"><span>⏱️</span><div class="rbar"><i id="qt" style="width:100%"></i></div><b id="qtT">${B.tMax}s</b></div>`:""}
     <div id="fb"></div>
-    <div class="row" style="margin-top:8px"><button class="rbtn" id="itm">🍱 Items${S.pencil>0?" ✏️":""}</button>${c.sk?`<button class="rbtn" id="sk" ${B.skill?"disabled":""}>✨ ${SKILL_NAMES[c.sk]}${c.uses>1?` (${c.uses-B.skillN} left)`:B.skill?" (used)":""}</button>`:`<button class="rbtn" disabled title="Choose a job after the first district">🎒 No skill yet</button>`}${B.shield?"🛡️":""}<span class="sp"></span><button class="rbtn" id="flee">🏃 Run away</button></div>`,
+    <div class="brow"><button class="rbtn" id="itm">🍱 Items${S.pencil>0?" ✏️":""}</button>${c.sk?`<button class="rbtn" id="sk" ${B.skill?"disabled":""}>✨ ${SKILL_NAMES[c.sk]}${c.uses>1?` (${c.uses-B.skillN} left)`:B.skill?" (used)":""}${B.shield?" 🛡️":""}</button>`:`<button class="rbtn" disabled title="Choose a job after the first district">🎒 No skill yet${B.shield?" 🛡️":""}</button>`}<button class="rbtn" id="flee">🏃 Run away</button></div>`,
    {w:600,bottom:96,x:innerWidth>1100?Math.max(436,(innerWidth-600)/2):undefined,noClose:true,recenter:B.i===0});
   if(opts)document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.v===q.o[0],b));
   else{const ta=$("ta");setTimeout(()=>ta.focus({preventScroll:true}),50);const go=()=>{const v=norm(ta.value);if(!v)return;answer(q.a.map(norm).includes(v),null,ta.value);};
