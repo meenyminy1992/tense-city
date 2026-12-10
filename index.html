@@ -631,6 +631,19 @@ body.inIfv #hud,body.inIfv #trk,body.inIfv .toast{visibility:hidden}
 #wBattle .bchips .wide{grid-column:1/-1;font-weight:500}
 #wBattle .brow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 #wBattle .brow .rbtn{width:100%;margin:0;text-align:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 🦸 Hero Report on one screen */
+body:has(#wEnd) .toast{display:none!important} /* no pop-up messages over the screenshot */
+#wEnd .rpCap{font-size:12.5px;text-align:center;padding:5px 10px;border-radius:10px;border:1px solid rgba(34,211,238,.5);background:rgba(34,211,238,.1);margin:0 0 8px}#wEnd .rpCap .muted{font-size:10.5px;margin-left:4px}
+#wEnd .rpGrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}
+#wEnd .rpEnd{font-size:17px;font-weight:800;background:linear-gradient(90deg,#67e8f9,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25}
+#wEnd .rpD{font-size:12px;margin:2px 0 8px;opacity:.9}
+#wEnd .rpKV{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;align-items:baseline}#wEnd .rpKV>span{opacity:.75;white-space:nowrap}
+#wEnd .rpIdea{margin-top:6px;font-size:12px;font-style:italic;padding:6px 9px;border-left:3px solid #fbbf24;background:rgba(251,191,36,.08);border-radius:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#wEnd .rpH{font-weight:700;font-size:12.5px;margin:0 0 4px}#wEnd .rpH .muted{font-weight:400;font-size:10.5px}#wEnd .rpStats+.rpH{margin-top:8px}
+#wEnd .rpStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;font-size:11.5px}
+#wEnd .rpS{display:grid;grid-template-columns:1fr auto 18px;gap:4px;align-items:center;border-bottom:1px solid var(--line);padding:1px 0}#wEnd .rpS span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wEnd .rpS i{font-style:normal;font-size:10px;text-align:right}
+#wEnd .rpM{font-size:11.5px;line-height:1.4;padding:3px 0;border-bottom:1px solid var(--line)}#wEnd .g{color:#6ee7b7}#wEnd .r{color:#fca5a5}#wEnd .rpMore{font-size:11px;margin-top:3px}#wEnd .rpOk{color:#6ee7b7;font-size:12.5px}
+@media (max-width:640px),(max-height:520px){#wEnd .rpCap{font-size:11px;padding:3px 8px;margin-bottom:5px}#wEnd .rpCap .muted{display:none}#wEnd .rpEnd{font-size:14px}#wEnd .rpD{display:none}#wEnd .rpKV{font-size:11px;gap:1px 8px}#wEnd .rpIdea{-webkit-line-clamp:2;font-size:10.5px;padding:3px 7px}#wEnd .rpStats{font-size:10px}#wEnd .rpM{font-size:10px;padding:1px 0}#wEnd .rpH{font-size:11px;margin-bottom:2px}#wEnd .rpGrid{gap:10px}}
 </style>
 </head>
 <body>
@@ -4716,21 +4729,28 @@ function mistakesHTML(){const M=S.mistakes||[];
   if(!M.length)return `<p style="margin:10px 0 4px"><b>📝 My Mistakes:</b> <span style="color:#6ee7b7">🌟 Perfect! No mistakes at all.</span></p>`;
   return `<p style="margin:10px 0 4px"><b>📝 My Mistakes (${M.length})</b> <span class="muted" style="font-size:11px">— correct answer in <b style="color:#6ee7b7">green</b>, your answer in <b style="color:#fca5a5">red</b></span></p>
    <div style="max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:12px;line-height:1.5">${M.map((m,i)=>`<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="muted">${i+1}. [${esc(m.t)}]</span> ${esc(m.q).replace("___",`<b style="color:#6ee7b7">${esc(m.a)}</b>`)} <span style="color:#fca5a5">✗ ${esc(m.y)}</span><br><span class="muted" style="font-size:11px">💡 ${m.e}</span></div>`).join("")}</div>`;}
-function endingWin(){
-  const acc=S.answers?S.correct/S.answers:0,p=Math.round(acc*100),iv=INVENTIONS.find(x=>x.id===S.invention.id);
-  const end=acc>=.85?{t:"ENDING A: The Crystal Canal 💎",d:"The toxic intensity has dropped to a safe level. Thanks to your excellent passive voice skills and your invention, the canal is clear again. Children are swimming like in Grandpa Somchai's photo, and Auntie Noi's fish are safe to sell."}
-    :acc>=.6?{t:"ENDING B: The Recovering River 🌱",d:"The water is getting cleaner every week. The factory has fixed its pipe, and your invention is helping the community recover step by step."}
-    :{t:"ENDING C: The Long Road 🛤️",d:"The community is safer now, but there is still work to do. Keep practising the passive voice — the river needs heroes who never give up!"};
-  const rows=Object.entries(S.stats).map(([t,v])=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0"><span>${t}</span><span><b>${v.c}/${v.n}</b> · ${v.c/v.n>=.8?"🌟":v.c/v.n>=.6?"👍":"📜"}</span></div>`).join("");
-  const fest=`<div class="muted" style="font-size:12px;margin-bottom:4px">🌸 <b>Loy Krathong at Pier N23!</b> The community floated eco-friendly krathongs made of banana trunk and bread — food for the fish, not trash for the river. ${S.loy===3?"Later that night, under moonlit skies, twelve krathongs <b>were collected</b> with Nong Dao, and you were given 2 Thai outfits. 👘":"Later that night, the old krathongs <b>must be cleaned up</b> — go and help <b>Nong Dao</b> at Pier N23! 🌸"}</div>`;
-  const cap=`<div class="tip" style="font-size:14px;text-align:center;margin:0 0 8px;border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.1)">📸 <b>Capture this screen (take a screenshot) and send your Hero Report to your teacher.</b><br><span class="muted" style="font-size:11px">Windows: Win + Shift + S · Mac: Cmd + Shift + 4 · Phone/Tablet: Power + Volume Down<br>If the report is long, scroll down and take a second screenshot of your mistakes and story.</span></div>`;
-  openWin("wEnd","🦸 Hero Report — "+S.name,cap+fest+`<h3 style="margin:2px 0;background:linear-gradient(90deg,#67e8f9,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent">${end.t}</h3><p style="font-size:12.5px;margin:4px 0 8px">${end.d}</p>
-   <div class="rep"><p><b>Hero:</b> ${S.name} · ${job().name} <span class="muted">(${playerLook().n})</span> · <b>Base Lv ${lvl()}</b> (${S.xp} EXP)<br><b>Accuracy:</b> ${S.correct}/${S.answers} (${p}%)<br>
-   <b>Invention:</b> ${iv.icon} ${esc(S.invention.name)} <span class="muted">(${iv.name})</span><br>${S.invention.idea?`<b>My idea:</b> <i>“${esc(S.invention.idea)}”</i><br>`:""}<b>City toxic intensity:</b> ${intensity()}% (${intLabel(intensity())[0]})</p>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:12px">${rows}</div>
-   ${mistakesHTML()}
-   <p style="margin:10px 0 4px"><b>📖 The Story of Tense City</b></p><p style="font-size:12.5px;line-height:1.6;margin:0">${summaryText()}</p></div>
-   <div class="row" style="margin-top:8px"><span class="sp"></span><button class="rbtn gold" onclick="closeWin('wEnd');updateTracker();">${allQuestsDone()?"🗺️ Back to Tense City":S.summary?"🌸 Final mission: Loy Krathong night!":"🌟 Close and do the side quests"}</button></div>`,{w:860,recenter:true,maxH:innerHeight-40});
+function endingWin(){ // 🦸 one screen, no scrolling — ready for a single screenshot
+  const acc=S.answers?S.correct/S.answers:0,p=Math.round(acc*100),iv=INVENTIONS.find(x=>x.id===S.invention.id),ti=intensity();
+  const end=acc>=.85?{t:"ENDING A: The Crystal Canal 💎",d:"The canal is clear again — children are swimming and the fish are safe to sell."}
+    :acc>=.6?{t:"ENDING B: The Recovering River 🌱",d:"The water is getting cleaner every week, and your invention is helping the community recover."}
+    :{t:"ENDING C: The Long Road 🛤️",d:"The community is safer now, but there is still work to do. Keep practising the passive voice!"};
+  const rows=Object.entries(S.stats).map(([t,v])=>`<div class="rpS"><span>${/[+→] Passive$/.test(t)?t:t.replace(/ Passive$/,"")}</span><b>${v.c}/${v.n}</b><i>${v.c/v.n>=.8?"🌟":v.c/v.n>=.6?"👍":"📜"}</i></div>`).join("");
+  const M=S.mistakes||[],MX=3,mis=!M.length?`<div class="rpOk">🌟 Perfect! No mistakes at all.</div>`
+    :M.slice(0,MX).map((m,i)=>`<div class="rpM"><span class="muted">${i+1}.</span> ${esc(m.q).replace("___",`<b class="g">${esc(m.a)}</b>`)} <span class="r">✗ ${esc(m.y)}</span></div>`).join("")+(M.length>MX?`<div class="muted rpMore">+ ${M.length-MX} more ${M.length-MX>1?"mistakes":"mistake"} — keep practising! 💪</div>`:"");
+  openWin("wEnd","🦸 Hero Report — "+S.name,`<div class="rpCap">📸 <b>Take a screenshot of this screen and send it to your teacher.</b> <span class="muted">Win + Shift + S · Cmd + Shift + 4 · Power + Volume Down</span></div>
+   <div class="rpGrid"><div class="rpL">
+     <div class="rpEnd">${end.t}</div><div class="rpD">${end.d}</div>
+     <div class="rpKV"><span>🦸 Hero</span><b>${esc(S.name)} · ${job().name}</b>
+       <span>⭐ Level</span><b>Lv ${lvl()} <span class="muted">(${S.xp} EXP)</span></b>
+       <span>🎯 Accuracy</span><b>${S.correct}/${S.answers} (${p}%)</b>
+       <span>☣ City intensity</span><b>${ti}% (${intLabel(ti)[0]})</b>
+       <span>💡 Invention</span><b>${iv.icon} ${esc(S.invention.name)}</b></div>
+     ${S.invention.idea?`<div class="rpIdea">“${esc(S.invention.idea)}”</div>`:""}
+   </div><div class="rpR">
+     <div class="rpH">📊 Passive voice by tense</div><div class="rpStats">${rows}</div>
+     <div class="rpH">📝 My Mistakes (${M.length}) <span class="muted">— <b class="g">correct</b> · <b class="r">your answer</b></span></div>${mis}
+   </div></div>
+   <div class="row" style="margin-top:6px"><span class="sp"></span><button class="rbtn gold" onclick="closeWin('wEnd');updateTracker();">${allQuestsDone()?"🗺️ Back to Tense City":S.summary?"🌸 Final mission: Loy Krathong night!":"🌟 Close and do the side quests"}</button></div>`,{w:880,recenter:true,full:true});
 }
 function resetGame(){const nm=(S&&S.name)||"";openWin("wReset","🔄 Start a New Game?",`<p style="margin:0 0 8px">⚠️ <b>All your progress will be deleted</b> — your level, job, items, outfits and quests. This cannot be undone.</p>
   ${nm?`<p style="margin:0 0 6px">To confirm, type your character's name: <b>${esc(nm)}</b></p><input id="rsName" maxlength="40" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:inherit">`:""}
