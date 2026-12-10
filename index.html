@@ -606,6 +606,10 @@ body.inIfv #hud,body.inIfv #trk,body.inIfv .toast{visibility:hidden}
  #ifvB .ibTop{grid-column:1/-1}#ibCv{grid-column:1;grid-row:2/span 2}#ibMsg{grid-column:2;grid-row:2;font-size:12px;text-align:left}#ifvB .ibQ{grid-column:2;grid-row:3;padding:8px}#ibRest{grid-column:1;grid-row:4;justify-self:center}
  #ibQt{font-size:14px;margin-bottom:6px}#ifvB .ibSide{padding:4px 8px}#ibHearts{font-size:14px}#ifvB .rbtn{padding:7px 8px;font-size:12.5px}
  .omlHeart{font-size:40px}#ifvB .oml h1{font-size:26px}#ifvB .oml{padding:6px}#ifvB .oml p{margin:5px auto;font-size:13px}}
+/* 🌐 online save + teacher dashboard */
+.tCloud{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);font-size:12.5px;text-align:center}.tCloud .rbtn{width:auto;margin:0;padding:7px 14px}.tCloud .ok{color:#86efac}
+.lgL{display:block;font-size:13px;font-weight:700;margin:6px 0}.lgL .ti{display:block;width:100%;margin-top:3px}.lgMsg{min-height:18px;font-size:13px;margin-top:6px}
+.tdWrap{overflow:auto;max-height:calc(100vh - 220px);border-radius:10px;border:1px solid rgba(255,255,255,.12)}.tdT{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}.tdT th,.tdT td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}.tdT th{position:sticky;top:0;background:#0f172a;z-index:1}.tdT td.g{color:#4ade80;font-weight:700}.tdT td.y{color:#facc15;font-weight:700}.tdT td.r{color:#f87171;font-weight:700}.tdT .rbtn{width:auto;margin:0;padding:3px 8px}
 </style>
 </head>
 <body>
@@ -1106,13 +1110,122 @@ const KEY="inatensecity_passive_v1";
 let S=null;
 function freshState(){return{outfitV3:true,outfitV2:true,name:"",cls:"novice",outfit:0,outfitV2:true,skin:"#ffe6d2",eye:"#8b5a2b",eyeShape:"round",nose:"none",mouth:"cat",hairStyle:"short",hairColor:HAIR_COLORS[0],xp:0,hp:100,cleared:[],accepted:[],items:[],clues:[],stats:{},answers:0,correct:0,invention:null,pitch:null,pos:null,started:false};}
 function save(){if(!S||!S.started)return; // never overwrite a saved hero with an unfinished new one
- S.pos=(LON&&LON.main)?LON.main.pos:[P.x,P.y];try{localStorage.setItem(KEY,JSON.stringify(S));window._saveFail=0;}catch(e){
+ S.pos=(LON&&LON.main)?LON.main.pos:[P.x,P.y];S._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));window._saveFail=0;}catch(e){
   // the browser refused to save (private mode, blocked storage, full disk…): tell the player once, so progress isn't lost silently
   if(!window._saveWarned){window._saveWarned=true;try{toast("⚠️ This browser can't save your game (private mode?). Get a 💾 Save Code in Help ❓ to keep your progress!");chatLog("[System] ⚠️ Your progress can't be saved in this browser. Open Help ❓ → 💾 Get My Save Code before you close the game.","sys");}catch(_){}}}}
 function autoSave(){try{if(S&&S.started)save();}catch(e){}}
 addEventListener("pagehide",autoSave);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")autoSave();});setInterval(autoSave,8000);
 function prevHero(){try{const r=localStorage.getItem(KEY+"_prev");const o=r?JSON.parse(r):null;return o&&o.started&&o.name?o:null}catch(e){return null}}
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+/* =====================================================
+   🌐 ONLINE SAVE (Firebase) — log in with class + student no. + PIN
+   Until FB_CONFIG is filled in, the game works offline exactly as before.
+===================================================== */
+const FB_CONFIG={apiKey:"AIzaSyCpmxOLsZ10ll0g6i8ehXikbtcYrYXDZZQ",authDomain:"tense-city.firebaseapp.com",projectId:"tense-city",storageBucket:"tense-city.firebasestorage.app",messagingSenderId:"1039648366895",appId:"1:1039648366895:web:a730705934aa9f263581da"}; // 🌐 Firebase project "tense-city"
+const TEACHER_EMAILS=["sutaphat.meen@gmail.com"]; // ← the teacher's login e-mail(s) — must be the same as in the Firestore rules
+const CL={user:null,pid:null,cls:"",sid:"",lastJ:"",busy:false,be:null,state:""};
+function cloudAvail(){return !!(window.CLOUD_MOCK||(FB_CONFIG&&!/claude/i.test(location.hostname)&&location.protocol!=="file:"));} // online save works on the GitHub site (not inside the claude.ai preview)
+function clsKey(c){return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);}
+async function cloudBE(){if(CL.be)return CL.be;if(window.CLOUD_MOCK)return CL.be=window.CLOUD_MOCK;
+  const V="11.0.2",U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
+  const [A,AU,F]=await Promise.all([import(U("app")),import(U("auth")),import(U("firestore"))]);
+  const app=A.initializeApp(FB_CONFIG),auth=AU.getAuth(app),db=F.getFirestore(app);
+  try{await AU.setPersistence(auth,AU.browserLocalPersistence);}catch(e){}
+  const ready=new Promise(r=>{const un=AU.onAuthStateChanged(auth,u=>{un();r(u);});});
+  return CL.be={ready,
+    signIn:(e,p)=>AU.signInWithEmailAndPassword(auth,e,p).then(c=>c.user),
+    signUp:(e,p)=>AU.createUserWithEmailAndPassword(auth,e,p).then(c=>c.user),
+    signOut:()=>AU.signOut(auth),
+    get:async pid=>{const d=await F.getDoc(F.doc(db,"players",pid));return d.exists()?d.data():null;},
+    set:(pid,data)=>F.setDoc(F.doc(db,"players",pid),data,{merge:true}),
+    list:async()=>{const q=await F.getDocs(F.collection(db,"players"));return q.docs.map(d=>({id:d.id,...d.data()}));},
+    unlock:pid=>F.setDoc(F.doc(db,"players",pid),{uid:null},{merge:true})};}
+function cloudErr(e,create){const c=String((e&&e.code)||e||"");
+  if(c.includes("email-already-in-use"))return "This class + student number already has an account. Tap 🔓 Log in instead.";
+  if(c.includes("weak-password"))return "The PIN must be 4 numbers.";
+  if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found")||c.includes("invalid-login"))return create?"Sorry, the account couldn't be created.":"Wrong class, student number or PIN. 🤔 First time here? Tap ✨ Create my account.";
+  if(c.includes("network")||c.includes("Failed to fetch")||c.includes("import"))return "No internet connection to the game server. You can still play offline.";
+  if(c.includes("too-many-requests"))return "Too many tries. Please wait a minute and try again.";
+  return typeof e==="string"?e:"Something went wrong ("+c.slice(0,60)+"). Please try again.";}
+function cloudStats(){const sc={};ZONES.forEach(z=>{const r=(S.scoreLog||{})[z.id];if(r)sc[z.id]=r;});
+  return {hero:S.name||"",lv:1+Math.floor((S.xp||0)/100),xp:S.xp||0,cleared:(S.cleared||[]).length,summary:!!S.summary,loy:S.loy||0,exam:!!S.examDone,fuel:S.fuel||0,eco:S.eco||0,mins:Math.round((S.playSec||0)/60),scores:sc};}
+function cloudJ(){return JSON.stringify(Object.assign({},S,{pos:0,playSec:0,_t:0}));}
+async function cloudPush(force){if(!CL.user||!CL.pid||!S||!S.started||CL.busy)return;
+  if(S.owner&&S.owner!==CL.pid)return; // never upload someone else's hero
+  const j=cloudJ();if(!force&&j===CL.lastJ)return;CL.busy=true;
+  try{const be=await cloudBE();S.owner=CL.pid;S._t=Date.now();save();
+    await be.set(CL.pid,Object.assign({uid:CL.user.uid,cls:CL.cls,sid:CL.sid,save:JSON.stringify(S),updated:Date.now()},cloudStats()));CL.lastJ=j;CL.state="ok";}
+  catch(e){CL.state="err";}CL.busy=false;}
+setInterval(()=>cloudPush(false),60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")cloudPush(false);});
+setInterval(()=>{if(S&&S.started&&document.visibilityState==="visible")S.playSec=(S.playSec||0)+5;},5000); // play time (for the teacher)
+function cloudMemo(){try{return JSON.parse(localStorage.getItem(KEY+"_cloud")||"null");}catch(e){return null;}}
+function cloudUse(u,m,d){CL.user=u;CL.pid=m.pid;CL.cls=m.cls;CL.sid=m.sid;try{localStorage.setItem(KEY+"_cloud",JSON.stringify(m));}catch(e){}
+  const cs=d&&d.save?(()=>{try{return JSON.parse(d.save);}catch(e){return null;}})():null,loc=load();
+  if(cs&&cs.started){if(!loc||loc.owner!==m.pid||(cs._t||0)>=(loc._t||0)){if(loc&&loc.started&&loc.owner!==m.pid){try{localStorage.setItem(KEY+"_prev",JSON.stringify(loc));}catch(e){}}try{localStorage.setItem(KEY,JSON.stringify(cs));}catch(e){}}CL.lastJ="";return "cloud";}
+  return loc&&loc.started&&(!loc.owner||loc.owner===m.pid)?"ask":"new";}
+async function cloudLogin(cls,sid,pin,create){const be=await cloudBE();const k=clsKey(cls);sid=String(sid).replace(/\D/g,"");pin=String(pin).replace(/\D/g,"");
+  if(!k)throw "Please type your class, e.g. M4/1.";if(!sid)throw "Please type your student number.";if(pin.length!==4)throw "The PIN must be 4 numbers.";
+  const cn=String(cls).trim().toUpperCase().replace(/\s+/g,"").slice(0,10),pid=`${k}_${sid}`,em=`${k.toLowerCase()}.${sid}@tensecity.game`,pw=`tc-${pin}-${k}`;
+  let u;try{u=create?await be.signUp(em,pw):await be.signIn(em,pw);}catch(e){throw cloudErr(e,create);}
+  let d=null;try{d=await be.get(pid);}catch(e){}
+  if(d&&d.uid&&d.uid!==u.uid){try{await be.signOut();}catch(e){}throw "This student number is already used by another account. Please ask your teacher. 🙋";}
+  if(!d||!d.uid){try{await be.set(pid,{uid:u.uid,cls:cn,sid,created:(d&&d.created)||Date.now()});d=await be.get(pid);}catch(e){throw cloudErr(e,create);}}
+  return cloudUse(u,{cls:cn,sid,pid},d);}
+async function cloudLogout(){await cloudPush(true);try{(await cloudBE()).signOut();}catch(e){}
+  try{const l=load();if(l&&l.owner===CL.pid)localStorage.removeItem(KEY);localStorage.removeItem(KEY+"_cloud");}catch(e){} // a shared iPad: the next student doesn't get this hero
+  CL.user=null;CL.pid=null;CL.lastJ="";}
+async function cloudBoot(){if(!cloudAvail())return;try{const be=await cloudBE(),u=await be.ready,m=cloudMemo();if(!u||!m)return;
+  let d=null;try{d=await be.get(m.pid);}catch(e){}
+  if(d&&d.uid&&d.uid!==u.uid)return;const r=cloudUse(u,m,d);if(!S||!S.started){if($("wTitle"))titleScreen();}else if(r!=="cloud")cloudPush(true);}catch(e){}}
+function cloudBar(){if(!cloudAvail())return;const bd=document.querySelector("#wTitle .bd");if(!bd)return;let el=$("tCloud");if(!el){el=document.createElement("div");el.id="tCloud";el.className="tCloud";bd.appendChild(el);}
+  el.innerHTML=CL.user?`🌐 Online: <b>${esc(CL.cls)} · No. ${esc(CL.sid)}</b> <span class="ok">✅ your game is saved online</span> <button class="rbtn" id="tcOut">Log out</button>`
+    :`<button class="rbtn gold" id="tcIn">🌐 Log in to save online</button><span class="muted">Use your class, student number and PIN — then play on any device!</span>`;
+  if($("tcIn"))$("tcIn").onclick=()=>{initAudio();sfx.click();loginWin();};
+  if($("tcOut"))$("tcOut").onclick=async()=>{sfx.click();await cloudLogout();titleScreen();toast("👋 Logged out. Your game is saved online.");};}
+function loginWin(msg){const m=cloudMemo()||{};
+  openWin("wLogin","🌐 Log in · Save Online",`<p style="margin:0 0 8px;font-size:13px">Log in, and your game <b>is saved</b> online. Then you can play on <b>any</b> device! 📱💻</p>
+   <label class="lgL">Class <span class="muted">(e.g. M4/1)</span><input class="ti" id="lgC" maxlength="10" autocomplete="off" value="${esc(m.cls||"")}"></label>
+   <label class="lgL">Student number <span class="muted">(เลขประจำตัว)</span><input class="ti" id="lgS" maxlength="10" inputmode="numeric" autocomplete="off" value="${esc(m.sid||"")}"></label>
+   <label class="lgL">PIN <span class="muted">(4 numbers — don't tell your friends! 🤫)</span><input class="ti" id="lgP" type="password" maxlength="4" inputmode="numeric" autocomplete="off"></label>
+   <div id="lgMsg" class="lgMsg">${msg?esc(msg):""}</div>
+   <div class="row" style="margin-top:8px"><button class="rbtn gold" id="lgIn">🔓 Log in</button><button class="rbtn" id="lgNew">✨ First time? Create my account</button><span class="sp"></span><button class="rbtn" id="lgOff">Play offline</button></div>
+   <p class="muted" style="font-size:11.5px;margin:8px 0 0">Forgot your PIN? Ask your teacher to unlock your account.</p>`,{w:460,recenter:true});
+  ["lgC","lgS","lgP"].forEach(id=>{$(id).onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")$("lgIn").click();};});
+  const go=async create=>{const say=t=>{$("lgMsg").innerHTML=t;};say(create?"⏳ Creating your account…":"⏳ Logging in…");$("lgIn").disabled=$("lgNew").disabled=true;
+    try{const r=await cloudLogin($("lgC").value,$("lgS").value,$("lgP").value,create);sfx.ok();closeWin("wLogin");
+      if(r==="ask"){const l=load();openWin("wLgAsk","🌐 A hero on this device",`<p style="margin:0 0 10px">This device has <b>${esc(l.name)}</b> · Lv ${1+Math.floor(l.xp/100)} · ${l.cleared.length}/6. Is this <b>your</b> hero?</p>
+          <div class="row"><button class="rbtn gold" id="lgMine">✅ Yes — save it to my account</button><span class="sp"></span><button class="rbtn" id="lgNot">No — create a new hero</button></div>`,{w:440,recenter:true,noClose:true});
+        $("lgMine").onclick=()=>{const s=load();s.owner=CL.pid;try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}S=s;cloudPush(true).then(()=>{S=null;});closeWin("wLgAsk");titleScreen();toast("✅ Your hero is saved online now!");};
+        $("lgNot").onclick=()=>{try{localStorage.setItem(KEY+"_prev",localStorage.getItem(KEY));localStorage.removeItem(KEY);}catch(e){}closeWin("wLgAsk");titleScreen();};return;}
+      titleScreen();toast(r==="cloud"?"🌐 Welcome back! Your online save is ready — tap ⏩ Continue.":"🌐 Logged in! Create your hero — it will be saved online.");}
+    catch(e){sfx.no();say("❌ "+esc(typeof e==="string"?e:cloudErr(e,create)));$("lgIn").disabled=$("lgNew").disabled=false;}};
+  $("lgIn").onclick=()=>go(false);$("lgNew").onclick=()=>go(true);$("lgOff").onclick=()=>{sfx.click();closeWin("wLogin");};}
+/* ----- 🧑‍🏫 Teacher dashboard: open the game with  #teacher  at the end of the link ----- */
+function teacherScreen(){openWin("wTeach","🧑‍🏫 Teacher Dashboard",`<div id="tdBody"><p style="margin:0 0 8px">Log in with the <b>teacher account</b> you made in Firebase.</p>
+   <label class="lgL">E-mail<input class="ti" id="tdE" autocomplete="username"></label><label class="lgL">Password<input class="ti" id="tdP" type="password" autocomplete="current-password"></label>
+   <div id="tdMsg" class="lgMsg"></div><div class="row"><button class="rbtn gold" id="tdIn">🔓 Log in</button><span class="sp"></span><button class="rbtn" id="tdGame">🎮 Back to the game</button></div></div>`,{w:1000,recenter:true,full:true,noClose:true});
+  ["tdE","tdP"].forEach(id=>{$(id).onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")$("tdIn").click();};});
+  $("tdGame").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);closeWin("wTeach");titleScreen();};
+  $("tdIn").onclick=async()=>{$("tdMsg").textContent="⏳ Loading…";try{const be=await cloudBE();await be.signIn($("tdE").value.trim(),$("tdP").value);teacherTable(await be.list());}
+    catch(e){const c=String((e&&e.code)||e);$("tdMsg").textContent="❌ "+(c.includes("permission")?"This account is not a teacher account (check the Firestore rules).":cloudErr(e,false));}};}
+function teacherTable(rows){window._tdRows=rows;const classes=[...new Set(rows.map(r=>r.cls).filter(Boolean))].sort();
+  const pick=window._tdCls||"";const R=rows.filter(r=>r.cls&&(!pick||r.cls===pick)).sort((a,b)=>a.cls.localeCompare(b.cls)||(+a.sid)-(+b.sid));
+  const pct=r=>r?Math.round(r.best*100)+"%":"–",d=t=>t?new Date(t).toLocaleString("th-TH",{dateStyle:"short",timeStyle:"short"}):"–",yn=v=>v?"✅":"–";
+  $("tdBody").innerHTML=`<div class="row" style="margin-bottom:8px;gap:8px;flex-wrap:wrap"><b>${R.length}</b> students<select id="tdCls" class="ti" style="width:auto"><option value="">All classes</option>${classes.map(c=>`<option${c===pick?" selected":""}>${esc(c)}</option>`).join("")}</select>
+     <span class="sp"></span><button class="rbtn" id="tdRe">🔄 Refresh</button><button class="rbtn gold" id="tdCsv">⬇️ Download Excel (CSV)</button></div>
+   <div class="tdWrap"><table class="tdT"><thead><tr><th>Class</th><th>No.</th><th>Hero</th><th>Lv</th><th>Districts</th>${ZONES.map((z,i)=>`<th title="${esc(z.name)}">D${i+1}<br><small>best</small></th>`).join("")}<th>Story</th><th>Loy</th><th>Exam</th><th>Eco</th><th>Minutes</th><th>Last played</th><th></th></tr></thead>
+   <tbody>${R.map(r=>`<tr><td>${esc(r.cls)}</td><td>${esc(r.sid)}</td><td>${esc(r.hero||"–")}</td><td>${r.lv||"–"}</td><td>${r.cleared||0}/6</td>${ZONES.map(z=>{const s=(r.scores||{})[z.id];return `<td class="${s?(s.best>=.8?"g":s.best>=.6?"y":"r"):""}">${pct(s)}</td>`;}).join("")}<td>${yn(r.summary)}</td><td>${yn((r.loy||0)>=3)}</td><td>${yn(r.exam)}</td><td>${r.eco||0}</td><td>${r.mins||0}</td><td>${d(r.updated)}</td><td>${r.uid?`<button class="rbtn tdU" data-id="${esc(r.id)}" title="Forgot PIN: unlock this account">🔓</button>`:`<span class="muted">unlocked</span>`}</td></tr>`).join("")}</tbody></table></div>
+   <p class="muted" style="font-size:12px">🔓 <b>Forgot PIN:</b> 1) In Firebase → Authentication, delete the user <code>class.number@tensecity.game</code>. 2) Tap 🔓 here. 3) The student taps ✨ Create my account with a new PIN — the progress comes back.</p>`;
+  $("tdCls").onchange=e=>{window._tdCls=e.target.value;teacherTable(window._tdRows);};
+  $("tdRe").onclick=async()=>{teacherTable(await (await cloudBE()).list());};
+  $("tdCsv").onclick=()=>{const H=["Class","No.","Hero","Level","Districts cleared",...ZONES.map((z,i)=>`D${i+1} best %`),...ZONES.map((z,i)=>`D${i+1} tries`),"Story summary","Loy Krathong","In-Tense Exam","Eco Points","Minutes played","Last played"];
+    const L=R.map(r=>[r.cls,r.sid,r.hero||"",r.lv||"",r.cleared||0,...ZONES.map(z=>{const s=(r.scores||{})[z.id];return s?Math.round(s.best*100):"";}),...ZONES.map(z=>{const s=(r.scores||{})[z.id];return s?s.tries:"";}),r.summary?1:0,(r.loy||0)>=3?1:0,r.exam?1:0,r.eco||0,r.mins||0,r.updated?new Date(r.updated).toISOString():""]);
+    const csv="﻿"+[H,...L].map(a=>a.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n"),a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`tense-city-${pick||"all"}-${todayStr()}.csv`;document.body.appendChild(a);a.click();a.remove();};
+  document.querySelectorAll(".tdU").forEach(b=>b.onclick=async()=>{if(!confirmUnlock(b.dataset.id))return;try{await (await cloudBE()).unlock(b.dataset.id);toast("🔓 Unlocked: "+b.dataset.id);teacherTable(await (await cloudBE()).list());}catch(e){toast("❌ Could not unlock.");}});}
+function confirmUnlock(id){return window.CLOUD_MOCK?true:window.confirm("Unlock "+id+"? (Delete the user in Firebase → Authentication first.)");}
+
 const lvl=()=>1+Math.floor(S.xp/100);
 const maxHp=()=>100+(lvl()-1)*20+bonus("hp");
 
@@ -4497,6 +4610,7 @@ function scoreBox(c,n,note){const p=n?Math.round(c/n*100):0,col=p>=80?"#4ade80":
 function battleEnd(){
   const z=ZONES[B.zi],M=B.mon,pct=B.correct/B.qs.length,win=pct>=0.6,practice=B.practice;
   const sc0=B.correct,sn0=B.qs.length;
+  if(!practice&&sn0){S.scoreLog=S.scoreLog||{};const rr=S.scoreLog[z.id]||{best:0,tries:0};rr.tries++;rr.last=sc0/sn0;rr.best=Math.max(rr.best,sc0/sn0);S.scoreLog[z.id]=rr;setTimeout(()=>cloudPush(true),600);} // 🌐 for the teacher dashboard
   if(!win){endBattleCleanup();M.x=M.hx;M.y=M.hy;sfx.no();
     openWin("wRes","💨 The monster escaped!",`${scoreBox(sc0,sn0)}<p>The ${z.monster.name} ran back to its home. Read the Passive Scroll and try again!</p>
      <div class="row"><button class="rbtn" onclick="closeWin('wRes');openWin('wLesson','📜 Passive Scroll',lessonHTML(ZONES[${z?ZONES.indexOf(z):0}]),{w:720,recenter:true})">📜 Read Scroll</button><span class="sp"></span><button class="rbtn gold" onclick="closeWin('wRes')">OK</button></div>`,{w:380,recenter:true});return;}
@@ -4656,7 +4770,7 @@ function titleScreen(){
      <div class="row"><button class="rbtn gold" id="nwCont">⏩ Continue as ${esc(saved.name)}</button><span class="sp"></span><button class="rbtn" id="nwNew">Create a new hero</button></div>`,{w:440,recenter:true});
     $("nwCont").onclick=()=>{closeWin("wNewWarn");$("tCont").click();};
     $("nwNew").onclick=()=>{try{localStorage.setItem(KEY+"_prev",JSON.stringify(saved));}catch(e){}closeWin("wNewWarn");closeWin("wTitle");createScreen();};};
-  $("tCode").onclick=()=>{sfx.click();openLoadCode();};if($("tRefs"))$("tRefs").onclick=()=>{initAudio();sfx.click();openRefs();};
+  $("tCode").onclick=()=>{sfx.click();openLoadCode();};cloudBar();if($("tRefs"))$("tRefs").onclick=()=>{initAudio();sfx.click();openRefs();};
   if($("tPrev"))$("tPrev").onclick=()=>{const p=prevHero();openWin("wPrevHero","↩️ Bring back "+esc(p.name)+"?",`<p style="margin:0 0 10px">Switch this device back to <b>${esc(p.name)}</b> · Lv ${1+Math.floor(p.xp/100)} · ${p.cleared.length}/6.${saved&&saved.started?` <b>${esc(saved.name)}</b> will be kept as the other hero, so you can switch back later.`:""}</p><div class="row"><button class="rbtn" onclick="closeWin('wPrevHero')">◀ Back</button><span class="sp"></span><button class="rbtn gold" id="phGo">✅ Switch</button></div>`,{w:420,recenter:true});
     $("phGo").onclick=()=>{try{if(saved&&saved.started)localStorage.setItem(KEY+"_prev",JSON.stringify(saved));localStorage.setItem(KEY,JSON.stringify(p));}catch(e){}location.reload();};};
   if($("tCont"))$("tCont").onclick=()=>{initAudio();lockLandscape();sfx.click();S=saved;if(S.acc&&ACC_MERGED[S.acc])S.acc=ACC_MERGED[S.acc];if(S.nose==="pointed")S.nose="line";if(S.mouth==="small")S.mouth="smile";if(S.hairColor&&!HAIR_COLORS.includes(S.hairColor))S.hairColor=HAIR_MERGED[S.hairColor]||HAIR_COLORS[0];if(S.eye&&EYE_MERGED[S.eye])S.eye=EYE_MERGED[S.eye];if(S.outfit==null)S.outfit=0;if(!S.outfitV2){if(S.outfit===3)S.outfit=5;else if(S.outfit===4)S.outfit=6;S.outfitV2=true;}if(!S.outfitV3){if(S.outfit>=5&&S.outfit<=8)S.outfit+=100;S.outfitV3=true;}closeWin("wTitle");startGame(false);};
@@ -4781,7 +4895,7 @@ addEventListener("resize",placeJoyTablet);setInterval(placeJoyTablet,1500);setTi
 /* =====================================================
    BOOT
 ===================================================== */
-resize();buildMap();initEntities();renderMap();titleScreen();loop();
+resize();buildMap();initEntities();renderMap();if(location.hash==="#teacher"&&cloudAvail()){$("ov").style.display="block";teacherScreen();}else titleScreen();loop();cloudBoot();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{renderMap();});
 
 // 📱 if the phone zoomed in anyway (e.g. after picking from a drop-down), snap back to the normal size when you leave the box
