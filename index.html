@@ -600,6 +600,8 @@ body.inIfv #hud,body.inIfv #trk,body.inIfv .toast{visibility:hidden}
 .ifvCard{border-left:4px solid var(--c);background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;margin:4px 0 8px;display:flex;flex-direction:column;gap:2px;font-size:13px}.ifvCard b{font-size:14px;color:var(--c)}.ifvCard .f{font-weight:700;color:#fde68a}.ifvCard .x{opacity:.85}
 .ifvClue{border-left:4px solid var(--c);background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;margin:6px 0;display:flex;flex-direction:column;gap:3px;font-size:13.5px}.ifvClue b{color:var(--c)}.ifvClue .cl{font-style:italic}.ifvClue .ty{font-size:11px;opacity:.7}.ifvClue.ok{opacity:.75}
 .ifvCare p{font-size:14px;line-height:1.55;margin:6px 0}
+/* ⌨️ while the on-screen keyboard is open: a compact window, so the text box stays in view */
+.win.pop.kbUp .ivProb,.win.pop.kbUp .ivL{display:none}.win.pop.kbUp .ivSt{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.win.pop.kbUp .ivSt .ivS{flex:0 0 auto}
 @media (max-height:560px){#ifvB .ibIn:not(.omlMode){width:min(900px,100%);display:grid;grid-template-columns:44% 1fr;gap:6px 10px;align-items:start}
  #ifvB .ibTop{grid-column:1/-1}#ibCv{grid-column:1;grid-row:2/span 2}#ibMsg{grid-column:2;grid-row:2;font-size:12px;text-align:left}#ifvB .ibQ{grid-column:2;grid-row:3;padding:8px}#ibRest{grid-column:1;grid-row:4;justify-self:center}
  #ibQt{font-size:14px;margin-bottom:6px}#ifvB .ibSide{padding:4px 8px}#ibHearts{font-size:14px}#ifvB .rbtn{padding:7px 8px;font-size:12.5px}
@@ -4051,6 +4053,13 @@ function layoutWin(w){if(!w||w.style.display==="none")return;const o=w._o||{},mo
   if(w._moved&&!mob)return;
   const h=w.offsetHeight;w.style.bottom="auto";
   w.style.top=Math.round(o.bottom?Math.max(top,bot-h):top+Math.max(0,(bot-top-h)/2))+"px";}
+function kbFit(){const vv=window.visualViewport;if(!vv)return;const a=document.activeElement,w=a&&a.closest&&a.closest(".win.pop"),bd=w&&w.querySelector(".bd"),tb=w&&w.querySelector(".tb");
+  const kb=!!(w&&bd&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=="range"&&vv.height<innerHeight*.82);
+  if(kb){w.classList.add("kbUp");w.style.bottom="auto";w.style.top=Math.round(vv.offsetTop+4)+"px";bd.style.zoom="";bd.style.maxHeight=Math.max(80,vv.height-8-(tb?tb.offsetHeight:36)-6)+"px";
+    const r=a.getBoundingClientRect(),br=bd.getBoundingClientRect();if(r.top<br.top||r.bottom>br.bottom)bd.scrollTop+=r.top-br.top-Math.max(8,(br.height-r.height)/2);window._kbWin=w;}
+  else if(window._kbWin){const k=window._kbWin;window._kbWin=null;k.classList.remove("kbUp");if(k.isConnected)layoutWin(k);}}
+if(window.visualViewport){visualViewport.addEventListener("resize",kbFit);visualViewport.addEventListener("scroll",kbFit);}
+document.addEventListener("focusin",()=>setTimeout(kbFit,400));document.addEventListener("focusout",()=>setTimeout(kbFit,400));
 function relayoutWins(){document.querySelectorAll(".win.pop").forEach(layoutWin);
   const t=document.querySelector(".toast");if(t)t.style.top=toastTop()+"px";}
 addEventListener("resize",()=>setTimeout(relayoutWins,60));
@@ -4388,7 +4397,10 @@ function inventionWin(after){let manual=false;pickInv=null;
     $("ivHint").textContent=thai?"Please write your idea in English 🙂":n<15?`Write ${15-n} more word${15-n>1?"s":""}…`:"";
     $("ivOk").disabled=thai||n<15||!pickInv;};
   ta.oninput=upd;ta.onkeydown=e=>e.stopPropagation();$("ivn").onkeydown=e=>e.stopPropagation();
-  document.querySelectorAll("#wInv .ivS").forEach(b=>b.onclick=()=>{sfx.click();const t=b.textContent.replace(" …"," ");ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+t;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);upd();});
+  const stems=starters.map(x=>x.replace(" …",""));
+  document.querySelectorAll("#wInv .ivS").forEach(b=>b.onclick=()=>{sfx.click();const t=b.textContent.replace(" …"," ");let v=ta.value.trim();
+    for(const st of stems)if(v.endsWith(st)){v=v.slice(0,-st.length).trim();break;} // an unfinished starter is replaced, not stacked
+    if(v&&!/[.!?]$/.test(v))v+=".";ta.value=(v?v+" ":"")+t;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);upd();});
   document.querySelectorAll("#wInv .ivT").forEach(b=>b.onclick=()=>{manual=true;sfx.click();setType(b.dataset.id);upd();});
   $("ivOk").onclick=()=>{if($("ivOk").disabled)return;const v=INVENTIONS.find(x=>x.id===pickInv),idea=ta.value.trim().replace(/\s+/g," "),pv=PASSIVE_RE.test(idea);
     S.invention={id:v.id,name:$("ivn").value.trim()||v.name,idea};save();sfx.ok();closeWin("wInv");
