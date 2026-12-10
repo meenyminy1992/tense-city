@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>In (a) Tense City: Passive Voice Edition</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tense City">
+<meta name="theme-color" content="#1e1b4b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -11,7 +18,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;height:100%;overflow:hidden;background:#05070d;font:13px 'Poppins',Kanit,system-ui,sans-serif;color:var(--txt)}
-#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:pointer;touch-action:none}
+#cv{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;cursor:pointer;touch-action:none}
 .win{overflow-wrap:break-word;position:absolute;background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;z-index:10;color:var(--txt)}
 .win .tb{padding:12px 14px 4px 16px;font-weight:600;font-size:13.5px;letter-spacing:.2px;cursor:move;display:flex;align-items:center;gap:8px;user-select:none}
 .win .tb .x{margin-left:auto;cursor:pointer;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:11px;transition:.15s}
@@ -610,6 +617,13 @@ body.inIfv #hud,body.inIfv #trk,body.inIfv .toast{visibility:hidden}
 .tCloud{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);font-size:12.5px;text-align:center}.tCloud .rbtn{width:auto;margin:0;padding:7px 14px}.tCloud .ok{color:#86efac}
 .lgL{display:block;font-size:13px;font-weight:700;margin:6px 0}.lgL .ti{display:block;width:100%;margin-top:3px}.lgMsg{min-height:18px;font-size:13px;margin-top:6px}
 .tdWrap{overflow:auto;max-height:calc(100vh - 220px);border-radius:10px;border:1px solid rgba(255,255,255,.12)}.tdT{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}.tdT th,.tdT td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}.tdT th{position:sticky;top:0;background:#0f172a;z-index:1}.tdT td.g{color:#4ade80;font-weight:700}.tdT td.y{color:#facc15;font-weight:700}.tdT td.r{color:#f87171;font-weight:700}.tdT .rbtn{width:auto;margin:0;padding:3px 8px}
+/* 📲 Home Screen gate (phones & tablets on the website) */
+#hsGate{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 20%,#4c1d95,#0b0a1f 75%);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;color:#f8fafc;font-family:Poppins,Kanit,sans-serif}
+#hsGate .hsBox{max-width:520px;width:100%;background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:16px 18px;text-align:center;margin:auto}
+#hsGate .hsIco{width:64px;height:64px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.4)}#hsGate h2{font-size:19px;margin:8px 0 6px;color:#fde68a}#hsGate p{font-size:13.5px;line-height:1.5;margin:6px 0}
+#hsGate ol{text-align:left;font-size:14px;line-height:1.55;margin:10px 0;padding-left:22px}#hsGate li{margin:5px 0}#hsGate .hsK{display:inline-block;background:rgba(255,255,255,.12);border-radius:6px;padding:0 5px}
+#hsGate .hsNote{font-size:12.5px;opacity:.85;border-top:1px dashed rgba(255,255,255,.2);padding-top:8px;margin-top:10px}#hsGate .rbtn{width:auto;margin:6px auto}
+@media (max-height:500px){#hsGate .hsBox{max-width:760px;display:grid;grid-template-columns:auto 1fr;gap:0 14px;text-align:left}#hsGate .hsIco{grid-row:1/span 2;width:52px;height:52px}#hsGate h2{margin:0;font-size:17px}#hsGate p,#hsGate ol,#hsGate .hsNote,#hsGate .rbtn{grid-column:1/-1}#hsGate ol{margin:6px 0;columns:2;column-gap:24px}}
 </style>
 </head>
 <body>
@@ -3841,8 +3855,9 @@ function itemIconDraw(c,d,t){const y=d.y-10+Math.sin(t*4)*3;c.fillStyle="rgba(0,
 ===================================================== */
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 let leakT=0,VW=0,VH=0,DPR=1,cam={x:0,y:0},keys={},lastT=performance.now()/1000,T0=lastT,regen=0,jobT=0,hunT=0,starveT=0,curArea=null,saveTick=0;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;}
-addEventListener("resize",resize);
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;
+  cv.style.width=VW+"px";cv.style.height=VH+"px";} // the canvas is shown at exactly the size it is drawn at (iPhone Safari's 100vh is taller than the visible screen → stretched characters + taps landing in the wrong place)
+addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,300));if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(Math.abs(innerHeight-VH)>1||Math.abs(innerWidth-VW)>1)resize();});
 function now(){return performance.now()/1000-T0;}
 function stepToward(o,tx,ty,spd,dt){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<=spd*dt){o.x=tx;o.y=ty;return true;}o.x+=dx/d*spd*dt;o.y+=dy/d*spd*dt;if(Math.abs(dx)>2)o.dir=dx>0?1:-1;return false;}
 function update(dt,t){if(RIVER)return; // the boat trip runs its own loop
@@ -4896,7 +4911,23 @@ addEventListener("resize",placeJoyTablet);setInterval(placeJoyTablet,1500);setTi
 /* =====================================================
    BOOT
 ===================================================== */
-resize();buildMap();initEntities();renderMap();if(location.hash==="#teacher"&&cloudAvail()){$("ov").style.display="block";teacherScreen();}else titleScreen();loop();cloudBoot();
+/* ===== 📲 Phones & tablets must play from the Home Screen (full screen, no browser bars) — only on the website ===== */
+function hsIsWebsite(){return /(github\.io|web\.app|firebaseapp\.com)$/i.test(location.hostname);}
+function hsStandalone(){return !!(navigator.standalone||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches);}
+function hsTouch(){return matchMedia("(pointer:coarse)").matches&&(navigator.maxTouchPoints||0)>0;}
+function hsNeeded(){if(window.HS_TEST!=null)return !!window.HS_TEST;if(!hsIsWebsite()||/[?&]browser\b/.test(location.search))return false; // ?browser = teacher's way to skip
+  return hsTouch()&&!hsStandalone();}
+let hsPrompt=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();hsPrompt=e;const b=$("hsInstall");if(b)b.style.display="";});
+function hsGate(){const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inApp=/Line\/|FBAN|FBAV|Instagram|TikTok|Messenger/i.test(ua);
+  const steps=inApp?`<ol><li>This app <b>can't</b> install games. Tap <b>⋮</b> or <b>···</b> (top or bottom corner).</li><li>Choose <b>Open in Safari</b> / <b>Open in browser</b> (เปิดในเบราว์เซอร์).</li><li>Then follow the steps there. 👍</li></ol>`
+    :ios?`<ol><li>Tap the <b>Share</b> button <span class="hsK">⬆️</span> (bottom of the screen, or next to the address bar).</li><li>Scroll down and tap <b>Add to Home Screen</b> <span class="hsK">➕</span> (เพิ่มไปยังหน้าจอโฮม).</li><li>Tap <b>Add</b> (เพิ่ม).</li><li>Close the browser and open <b>Tense City</b> from your Home Screen. 🎮</li></ol>`
+    :`<ol><li>Tap the <b>⋮</b> menu (top right of Chrome).</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b> (เพิ่มลงในหน้าจอหลัก / ติดตั้งแอป).</li><li>Tap <b>Install</b> / <b>Add</b>.</li><li>Open <b>Tense City</b> from your Home Screen. 🎮</li></ol>`;
+  const d=document.createElement("div");d.id="hsGate";d.innerHTML=`<div class="hsBox"><img src="icon-192.png" alt="" class="hsIco" onerror="this.style.display='none'"><h2>📲 Add the game to your Home Screen</h2>
+    <p>On phones and tablets, <b>Tense City</b> <b>is played</b> from the Home Screen — full screen, with no browser bars. Your game <b>is saved</b> better there, too!</p>
+    <button class="rbtn gold" id="hsInstall" style="${hsPrompt?"":"display:none"}">⬇️ Install the game now</button>${steps}
+    <p class="hsNote">ต้องเพิ่มเกมไว้ที่หน้าจอโฮมก่อน แล้วเปิดเล่นจากไอคอน <b>Tense City</b> ถึงจะเล่นได้</p></div>`;
+  document.body.appendChild(d);$("hsInstall").onclick=async()=>{if(!hsPrompt)return;hsPrompt.prompt();try{await hsPrompt.userChoice;}catch(e){}hsPrompt=null;$("hsInstall").style.display="none";};}
+resize();buildMap();initEntities();renderMap();if(location.hash==="#teacher"&&cloudAvail()){$("ov").style.display="block";teacherScreen();}else if(hsNeeded()){$("ov").style.display="block";hsGate();}else titleScreen();loop();cloudBoot();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{renderMap();});
 
 // 📱 if the phone zoomed in anyway (e.g. after picking from a drop-down), snap back to the normal size when you leave the box
