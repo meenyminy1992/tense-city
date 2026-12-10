@@ -644,6 +644,10 @@ body:has(#wEnd) .toast{display:none!important} /* no pop-up messages over the sc
 #wEnd .rpS{display:grid;grid-template-columns:1fr auto 18px;gap:4px;align-items:center;border-bottom:1px solid var(--line);padding:1px 0}#wEnd .rpS span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wEnd .rpS i{font-style:normal;font-size:10px;text-align:right}
 #wEnd .rpM{font-size:11.5px;line-height:1.4;padding:3px 0;border-bottom:1px solid var(--line)}#wEnd .g{color:#6ee7b7}#wEnd .r{color:#fca5a5}#wEnd .rpMore{font-size:11px;margin-top:3px}#wEnd .rpOk{color:#6ee7b7;font-size:12.5px}
 @media (max-width:640px),(max-height:520px){#wEnd .rpCap{font-size:11px;padding:3px 8px;margin-bottom:5px}#wEnd .rpCap .muted{display:none}#wEnd .rpEnd{font-size:14px}#wEnd .rpD{display:none}#wEnd .rpKV{font-size:11px;gap:1px 8px}#wEnd .rpIdea{-webkit-line-clamp:2;font-size:10.5px;padding:3px 7px}#wEnd .rpStats{font-size:10px}#wEnd .rpM{font-size:10px;padding:1px 0}#wEnd .rpH{font-size:11px;margin-bottom:2px}#wEnd .rpGrid{gap:10px}}
+/* 🎵 credits: original song block */
+#credits .songT{display:grid;grid-template-columns:auto auto;justify-content:center;gap:6px 16px;margin:12px auto 4px;font-size:15px;align-items:baseline}
+#credits .songT span{text-align:right;opacity:.7;font-size:13px;letter-spacing:.03em}#credits .songT b{text-align:left;font-weight:700}#credits .songT .ai{color:#67e8f9}#credits .songT i{font-weight:400;font-style:normal;opacity:.7;font-size:13px}
+#credits .songN{font-size:12px;opacity:.6;margin-top:6px;font-style:italic}
 </style>
 </head>
 <body>
@@ -1864,7 +1868,7 @@ ${IFV_ON?`   <div class="rf"><span class="k">🌀 One More Life event</span><spa
    <div class="rf"><span class="k">🎵 In-game music</span><span class="v">Made with code <i class="mut">· Web Audio</i></span></div>
    <h2>Tools &amp; AI</h2>
    <div class="rf"><span class="k">💻 Game code, art &amp; some story text</span><span class="v ai">Claude (Anthropic) — AI assistant</span><span class="n">developed under the direction of Teacher Meeny</span></div>
-   <div class="rf"><span class="k">🎼 Song arrangement</span><span class="v ai">Suno AI <i class="mut">· Free plan</i></span><span class="n">“The Tense City” and “One More Life” — both from Teacher Meeny’s own demos · the arranged recordings are owned by Suno and used for non-commercial, educational purposes only</span></div>
+   <div class="rf"><span class="k">🎼 Song arrangement</span><span class="v ai">Suno AI <i class="mut">· Free plan</i></span><span class="n">${IFV_ON?"“The Tense City” and “One More Life” — both from Teacher Meeny’s own demos":"“The Tense City” — from Teacher Meeny’s own demo"} · the arranged ${IFV_ON?"recordings are":"recording is"} owned by Suno and used for non-commercial, educational purposes only</span></div>
    <div class="rf"><span class="k">🔤 Fonts</span><span class="v">Poppins &amp; Kanit</span><span class="n">Google Fonts · SIL Open Font License</span></div>
    <div class="rf ok"><span class="v">✅ All lessons, questions and facts were checked by the teacher.</span></div>
    <h2>Please note</h2>
@@ -1897,9 +1901,9 @@ function showCredits(){const ov=$("credits"),roll=$("credRoll");if(!ov||ov.class
    <h2>Tense City has been saved by</h2><div class="cm" style="justify-content:center"><canvas width="104" height="104" data-ci="p"></canvas><div><b style="font-size:22px">${S.name}</b><span>${esc(job().name)} · Lv ${lvl()}</span></div></div>
    <h2>Created, written &amp; designed by</h2><div class="big hero">Teacher Meeny</div><div class="sub">English Teacher · Yothinburana School</div>
    <div class="tags"><span>📖 Story</span><span>✏️ Passive voice lessons</span><span>🗺️ Quests</span><span>🎮 Game design</span></div>
-   ${CREDIT_SONG.src?`<h2>Original song</h2>${CREDIT_SONG.title?`<div class="big song">♪ ${esc(CREDIT_SONG.title)}</div>`:""}<div class="sub">written &amp; composed by <b class="hl">${esc(CREDIT_SONG.by)}</b></div>
-   <div class="rf"><span class="k">Lyrics &amp; melody</span><span class="v">Teacher Meeny <i class="mut">· original GarageBand demo</i></span></div>
-   <div class="rf"><span class="k">Arrangement</span><span class="v ai">Suno AI <i class="mut">· Free plan</i></span><span class="n">Used for non-commercial, educational purposes only</span></div>`:""}
+   ${CREDIT_SONG.src?(()=>{const m=String(CREDIT_SONG.title||"").match(/^(.*?)\s*\((feat\.[^)]*)\)\s*$/),tt=m?m[1]:CREDIT_SONG.title,ft=m?m[2]:"";return `<h2>Original song</h2>${tt?`<div class="big song">♪ ${esc(tt)}</div>`:""}${ft?`<div class="sub">${esc(ft).replace(/^feat\./,"feat.")}</div>`:""}
+   <div class="songT"><span>Lyrics &amp; melody</span><b class="hl">${esc(CREDIT_SONG.by||"Teacher Meeny")}</b><span>Demo</span><b>GarageBand <i class="mut">(original)</i></b><span>Arrangement</span><b class="ai">Suno AI <i class="mut">(Free plan)</i></b></div>
+   <div class="songN">Non-commercial, educational use only</div>`;})():""}
    <h2>Cast</h2><div class="cast">${mainCast.map(([[n,r],i])=>cm(n,r,i)).join("")}</div>
    <h2>In-Tents Park</h2><div class="cast">${grp(G_PARK).map(([[n,r],i])=>cm(n,r,i)).join("")}</div>
    ${isCast?`<h2>IS Project Team</h2><div class="cast">${isCast}</div>`:""}
@@ -2039,7 +2043,8 @@ function closeCredits(){const ov=$("credits");if(!ov.classList.contains("on")||o
   setTimeout(()=>{ov.classList.remove("on");ov.style.transition="";ov.style.opacity="";ov._fading=false;document.body.classList.remove("popopen");
     if(credAudio){credAudio.pause();credAudio=null;}window.credOn=false;window.credAllow=false;playMusic(curMusic||{root:220,bpm:96},true);finishCredits();},FADE);}
 function finishCredits(){
-  if(!S.musicMsg){S.musicMsg=true;save();toast("🎵 Music Player unlocked! Press the 🎵 Music button to change the song — or watch the credits again.");}}
+  if(!S.musicMsg){S.musicMsg=true;save();toast("🎵 Music Player unlocked! Press the 🎵 Music button to change the song — or watch the credits again.");}
+  if(windyMission()&&!S.encoreMsg){S.encoreMsg=true;save();setTimeout(()=>{toast("🎤 Encore mission! The Windy Pop needs your help — follow the yellow arrow!");chatLog("[Main Quest] 🎤 Encore mission: The story isn't over yet! Help <b>The Windy Pop</b> — follow the yellow arrow.","quest");updateTracker();},4200);}}
 /* ===== SIDE QUESTS ===== */
 function sideQuestHTML(){const L=[loyOpen()?"❓ Talk to <b>Nong Dao</b> at Pier N23 by the river.":"🔒 Opens after Loy Krathong night — finish the <b>Story Summary</b> first.",`🛶 Take the boat at Pier N23 and collect the krathongs on the river: <b>${(S.loyGot||[]).length} / ${LOY_TRASH.length}</b>`,"↩ Go back to <b>Nong Dao</b> and report.","✅ Done! You got Thai outfits + a krathong souvenir."][S.loy||0];
   const X=[(S.carol||0)>=9?"↩ You finished A Christmas Carol! Talk to <b>Mr. Holly</b> again.":(S.carol||0)>=1?`📖 A Christmas Carol: ${CAROL_STAGES[S.carol]||""} <span class='muted'>(talk to Mr. Holly to continue)</span>`:"❓ Talk to <b>Mr. Holly</b> near the Community Hall.",`🎄 Set up the country booths: <b>${(S.xmasGot||[]).length} / ${XMAS_BOOTHS.length}</b>`,"↩ Go back to <b>Mr. Holly</b>.","✅ Done! Tense City is ready for Christmas 🎄"][S.xmas||0];
@@ -2489,6 +2494,10 @@ const MQ_PM_BASE=72;
 function mqS(id){S.mq=S.mq||{};return S.mq[id]=S.mq[id]||{st:0,got:[]};}
 function mqGot(id){return mqS(id).got;}
 function mqOpen(q){return !!(S&&S.cleared&&q.unlock());}
+function windyMission(){return S&&S.creditsSeen&&!LON?windyQuest():null;} // 🎤 after the credits: The Windy Pop's quests become the "Encore mission" (must be done)
+function windyGuide(){const w=windyMission();if(!w)return null;const npc=NPCS.find(v=>v.mq===w)||NPCS.find(v=>v.mq==="calm");if(w==="sing")return npc;
+  const q=MQ.find(x=>x.id===w),m=mqS(w);if(m.st===1&&q.steps){let best=null,bd=1e9;q.steps.forEach((st,i)=>{if(m.got.includes(i)||!st.at)return;const x=st.at[0]*T+T/2,y=st.at[1]*T+T/2,d=Math.hypot(x-P.x,y-P.y);if(d<bd){bd=d;best={x,y,name:st.name,_wm:w};}});if(best)return best;}
+  return npc;}
 function windyQuest(){if(mqS("calm").st<3)return "calm";const f=MQ.find(x=>x.id==="fund");if(mqS("fund").st<3)return mqOpen(f)?"fund":null;return mqS("sing").st<3?"sing":null;}
 function talkMQ(n){if(n.mq==="calm"){const w=windyQuest();if(!w)return npcWin(n,mqS("sing").st>=3?"Thank you for singing with me, my duet partner! 🎤💛 You can sing again any time — open the <b>🎵 Music Player</b> and press <b>🎤 Sing-Along Challenge</b>.":"Yo! 🎤 Thanks for joining Tense City Fest! I have a big new plan… but first, finish the <b>main story</b>. Then come back and see me! 😎",[{t:"OK!",f:()=>closeWin("wNpc")}]);if(w==="sing")return talkSing(n);if(w!=="calm")n={...n,mq:w};}
   const q=MQ.find(x=>x.id===n.mq),s=mqS(q.id);
@@ -4081,7 +4090,8 @@ function trkSide(){window._trkA=[];const a=[],l=S.loy||0,x=S.xmas||0,c=S.carol||
   if(x<3)ev.push({k:"xmas",p:x>0||c>0,h:`<span class="nqn">🎄 ${c>=1&&c<9?"A Christmas Carol":"Trendy Christmas Showcase"}</span><span class="nqi">🎄 </span><span class="nq">Next quest:</span> `+[c>=9?"Talk to <b>Mr. Holly</b> again":c>=1?"Talk to <b>Mr. Holly</b> to go back to 1843":"Talk to <b>Mr. Holly</b> near the Community Hall",`Set up the booths: <b>${(S.xmasGot||[]).length} / ${XMAS_BOOTHS.length}</b>`,"Go back to <b>Mr. Holly</b>"][x]});
   ev.sort((p,q)=>(q.p?1:0)-(p.p?1:0));
   if(fuelOpen()&&(S.fuel||0)<3)a.push({k:"fuel",p:(S.fuel||0)>0,h:`<span class="nqn">🚌 Green Wheels</span><span class="nqi">🚌 </span><span class="nq">Next quest:</span> `+[S.fuelKru?"Talk to <b>Khun Pim</b>":"Talk to <b>Kru Pakorn</b> at the Science Lab",`Change the fuel: <b>${(S.fuelGot||[]).length} / ${FUEL_VEH.length}</b> vehicles`,"Go back to <b>Khun Pim</b>"][S.fuel||0]});
-  MQ.forEach(q=>{const m=mqS(q.id);if(m.st>=3||!mqOpen(q))return;const nm=q.npc.name.split(" · ")[0];
+  const WM=windyMission();MQ.forEach(q=>{const m=mqS(q.id);if(m.st>=3||!mqOpen(q))return;if(WM&&(q.id==="calm"||q.id==="fund"))return; // shown as the Encore mission instead
+   const nm=q.npc.name.split(" · ")[0];
     a.push({k:q.id,p:m.st>0,h:`<span class="nqn">${q.ic} ${q.title}</span><span class="nqi">${q.ic} </span><span class="nq">Next quest:</span> `+[`Talk to <b>${nm}</b>`,(q.status&&q.status(m))||`${q.goal}: <b>${m.got.length} / ${q.steps.length}</b>`,`Go back to <b>${nm}</b>`][m.st]});});
   const A=a.map(v=>typeof v==="string"?{p:true,h:v}:v);A.sort((x,y)=>(y.p?1:0)-(x.p?1:0));
   window._trkA=[...A,...ev];const more=(k)=>k>0?`<div class="trks trkm">+${k} more — open 📋 Quests</div>`:"";
@@ -4100,7 +4110,9 @@ function updateTracker0(){if(!S||!S.started)return;const g=guideTarget(),T1=$("t
   const gwOpen=false;
   if(!g){T1.innerHTML=allQuestsDone()?"🎉 All main quests complete! Enjoy the festivals and try the side quests.":"🎉 Main story complete!";T2.textContent="";return;}
   const n=S.cleared.length;let txt;
-  if(g.mq==="calm")txt=`🎪 Go to the stage at the <b>Festival Field</b> — <b>The Windy Pop</b> and everyone are waiting!`;
+  if(g.mq==="calm"&&S.stageCall===2)txt=`🎪 Go to the stage at the <b>Festival Field</b> — <b>The Windy Pop</b> and everyone are waiting!`;
+  else if(windyMission()&&(g._wm||g.mq==="calm"||g.mq==="fund"||g.name==="The Windy Pop")){const w=windyMission(),q=MQ.find(x=>x.id===w),m=mqS(w);
+    txt="🎤 <b>Encore mission:</b> "+(w==="sing"?"Sing <b>The Tense City</b> with <b>The Windy Pop</b>!":[`Talk to <b>The Windy Pop</b>`,`${q.goal} · <b>${m.got.length} / ${q.steps.length}</b>`,`Go back to <b>The Windy Pop</b> and write the report`][m.st]);}
   else if(g.kind==="loy")txt=["🌸 <b>Final mission:</b> It's Loy Krathong night! Talk to <b>Nong Dao</b> at Pier N23",`🛶 <b>Final mission:</b> Take the boat from Pier N23 · <b>${(S.loyGot||[]).length} / ${LOY_TRASH.length}</b> krathongs`,"🌸 <b>Final mission:</b> Go back to <b>Nong Dao</b> and write the report"][Math.min(2,S.loy||0)];
   else if(g.item)txt=`Pick up the <b>${g.item.icon} ${g.item.name}</b>`;
   else if(g.m)txt=`Defeat the <b>${g.m.name}</b><br><span class="muted">${ZONES[g.zi].tense}</span>`;
@@ -4352,7 +4364,7 @@ ${IFV_ON?`  <p>🌀 <b>Event quest:</b> <b>One More Life</b> — something stran
 ===================================================== */
 function guideTarget(){if(!S)return null;if(LON)return LON.type==="class"?classTarget():carolTarget();const qd=DROPS.filter(d=>!d.food);if(qd.length)return qd[0];if(S.stageCall===2){const w=NPCS.find(v=>v.mq==="calm");if(w)return w;}const n=S.cleared.length;
   if(n<ZONES.length){const z=ZONES[n];return S.accepted.includes(z.id)?MONS[n]:NPCS[n];}
-  if(S.summary){if((S.loy||0)<3&&!RIVER)return NPCS.find(v=>v.kind==="loy")||null;return null;}
+  if(S.summary){if((S.loy||0)<3&&!RIVER)return NPCS.find(v=>v.kind==="loy")||null;return windyGuide();}
   return NPCS.find(n=>n.zi===-1);}
 function shortNm(x){return String(x||"").split(" · ")[0];}
 function sci(h,lbl){return `<details class="sci"><summary>${lbl||"🔬 More science"}</summary><div>${h}</div></details>`;}
