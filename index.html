@@ -1124,10 +1124,10 @@ function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):nul
 const FB_CONFIG={apiKey:"AIzaSyCpmxOLsZ10ll0g6i8ehXikbtcYrYXDZZQ",authDomain:"tense-city.firebaseapp.com",projectId:"tense-city",storageBucket:"tense-city.firebasestorage.app",messagingSenderId:"1039648366895",appId:"1:1039648366895:web:a730705934aa9f263581da"}; // 🌐 Firebase project "tense-city"
 const TEACHER_EMAILS=["sutaphat.meen@gmail.com"]; // ← the teacher's login e-mail(s) — must be the same as in the Firestore rules
 const CL={user:null,pid:null,cls:"",sid:"",lastJ:"",busy:false,be:null,state:""};
-function cloudAvail(){return !!(window.CLOUD_MOCK||(FB_CONFIG&&!/claude/i.test(location.hostname)&&location.protocol!=="file:"));} // online save works on the GitHub site (not inside the claude.ai preview)
+function cloudAvail(){return !!(window.CLOUD_MOCK||(FB_CONFIG&&/(github\.io|web\.app|firebaseapp\.com)$/i.test(location.hostname)));} // online save works on the GitHub site (not inside the claude.ai preview)
 function clsKey(c){return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);}
 async function cloudBE(){if(CL.be)return CL.be;if(window.CLOUD_MOCK)return CL.be=window.CLOUD_MOCK;
-  const V="11.0.2",U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
+  const V="12.17.1",U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
   const [A,AU,F]=await Promise.all([import(U("app")),import(U("auth")),import(U("firestore"))]);
   const app=A.initializeApp(FB_CONFIG),auth=AU.getAuth(app),db=F.getFirestore(app);
   try{await AU.setPersistence(auth,AU.browserLocalPersistence);}catch(e){}
@@ -1144,7 +1144,8 @@ function cloudErr(e,create){const c=String((e&&e.code)||e||"");
   if(c.includes("email-already-in-use"))return "This class + student number already has an account. Tap 🔓 Log in instead.";
   if(c.includes("weak-password"))return "The PIN must be 4 numbers.";
   if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found")||c.includes("invalid-login"))return create?"Sorry, the account couldn't be created.":"Wrong class, student number or PIN. 🤔 First time here? Tap ✨ Create my account.";
-  if(c.includes("network")||c.includes("Failed to fetch")||c.includes("import"))return "No internet connection to the game server. You can still play offline.";
+  if(c.includes("network")||c.includes("Failed to fetch")||c.includes("import"))return "Can't reach the game server. Check the internet, then try again. You can still play offline. ("+String(e&&e.message||c).slice(0,80)+")";
+  if(c.includes("api-key")||c.includes("configuration-not-found")||c.includes("operation-not-allowed"))return "The game server isn't set up correctly — please tell your teacher. ("+c.slice(0,60)+")";
   if(c.includes("too-many-requests"))return "Too many tries. Please wait a minute and try again.";
   return typeof e==="string"?e:"Something went wrong ("+c.slice(0,60)+"). Please try again.";}
 function cloudStats(){const sc={};ZONES.forEach(z=>{const r=(S.scoreLog||{})[z.id];if(r)sc[z.id]=r;});
@@ -1165,7 +1166,7 @@ function cloudUse(u,m,d){CL.user=u;CL.pid=m.pid;CL.cls=m.cls;CL.sid=m.sid;try{lo
   if(cs&&cs.started){if(!loc||loc.owner!==m.pid||(cs._t||0)>=(loc._t||0)){if(loc&&loc.started&&loc.owner!==m.pid){try{localStorage.setItem(KEY+"_prev",JSON.stringify(loc));}catch(e){}}try{localStorage.setItem(KEY,JSON.stringify(cs));}catch(e){}}CL.lastJ="";return "cloud";}
   return loc&&loc.started&&(!loc.owner||loc.owner===m.pid)?"ask":"new";}
 async function cloudLogin(cls,sid,pin,create){const be=await cloudBE();const k=clsKey(cls);sid=String(sid).replace(/\D/g,"");pin=String(pin).replace(/\D/g,"");
-  if(!k)throw "Please type your class, e.g. M4/1.";if(!sid)throw "Please type your student number.";if(pin.length!==4)throw "The PIN must be 4 numbers.";
+  if(!k)throw "Please type your class, e.g. M.6/1.";if(!sid)throw "Please type your student number.";if(pin.length!==4)throw "The PIN must be 4 numbers.";
   const cn=String(cls).trim().toUpperCase().replace(/\s+/g,"").slice(0,10),pid=`${k}_${sid}`,em=`${k.toLowerCase()}.${sid}@tensecity.game`,pw=`tc-${pin}-${k}`;
   let u;try{u=create?await be.signUp(em,pw):await be.signIn(em,pw);}catch(e){throw cloudErr(e,create);}
   let d=null;try{d=await be.get(pid);}catch(e){}
@@ -1185,7 +1186,7 @@ function cloudBar(){if(!cloudAvail())return;const bd=document.querySelector("#wT
   if($("tcOut"))$("tcOut").onclick=async()=>{sfx.click();await cloudLogout();titleScreen();toast("👋 Logged out. Your game is saved online.");};}
 function loginWin(msg){const m=cloudMemo()||{};
   openWin("wLogin","🌐 Log in · Save Online",`<p style="margin:0 0 8px;font-size:13px">Log in, and your game <b>is saved</b> online. Then you can play on <b>any</b> device! 📱💻</p>
-   <label class="lgL">Class <span class="muted">(e.g. M4/1)</span><input class="ti" id="lgC" maxlength="10" autocomplete="off" value="${esc(m.cls||"")}"></label>
+   <label class="lgL">Class <span class="muted">(e.g. M.6/1)</span><input class="ti" id="lgC" maxlength="10" autocomplete="off" value="${esc(m.cls||"")}"></label>
    <label class="lgL">Student number <span class="muted">(เลขประจำตัว)</span><input class="ti" id="lgS" maxlength="10" inputmode="numeric" autocomplete="off" value="${esc(m.sid||"")}"></label>
    <label class="lgL">PIN <span class="muted">(4 numbers — don't tell your friends! 🤫)</span><input class="ti" id="lgP" type="password" maxlength="4" inputmode="numeric" autocomplete="off"></label>
    <div id="lgMsg" class="lgMsg">${msg?esc(msg):""}</div>
