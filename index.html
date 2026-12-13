@@ -27,7 +27,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070d;font:13px 'Pop
 .rbtn{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:600 12.5px 'Poppins',Kanit,sans-serif;color:var(--txt);cursor:pointer;transition:.15s}
 .rbtn:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
 .rbtn:disabled{opacity:.4;cursor:default;transform:none}
-.rbtn.gold{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(99,102,241,.45)}
+.rbtn.gold{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff;box-shadow:none;transition:transform .15s,box-shadow .2s,filter .2s}
+button,.rbtn{background-origin:border-box!important} /* gradient covers the border too — no thin colour line at the edge */
+@media (hover:hover){.rbtn.gold:hover:not(:disabled),.chatin button:hover,.mktabs button.on:hover,#wMake .mktabs2 button.on:hover{box-shadow:0 6px 18px rgba(99,102,241,.55);filter:brightness(1.06)}}
+.rbtn.gold:focus-visible{box-shadow:0 0 0 3px rgba(165,180,252,.6),0 6px 18px rgba(99,102,241,.55);outline:none}
 .rbar{height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;position:relative}
 .rbar>i{display:block;height:100%;border-radius:99px;transition:width .4s,background .4s}
 .rbar.hp>i{background:linear-gradient(90deg,#10b981,#6ee7b7)} .rbar.hp.low>i{background:linear-gradient(90deg,#ef4444,#fca5a5)}
@@ -411,8 +414,9 @@ textarea.ti{min-height:54px;resize:vertical}
 }
 
 /* ✨ tidy, balanced layout */
-#wTitle .titlechips{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:center;gap:6px}
-#wTitle .titlechips span{text-align:center}
+#wTitle .titlechips{display:grid!important;grid-template-columns:repeat(3,1fr);width:fit-content;max-width:100%;margin-left:auto!important;margin-right:auto!important;gap:6px}
+#wTitle .titlechips span{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+@media (max-width:420px){#wTitle .titlechips{grid-template-columns:repeat(2,1fr)}}
 #wTitle p,#wTitle .pron,.npctxt,#wJob p{text-wrap:balance}
 
 @media(orientation:landscape) and (max-height:500px){
@@ -671,7 +675,7 @@ body:has(#wEnd) .toast{display:none!important} /* no pop-up messages over the sc
 <div id="vig"></div>
 
 <script>
-const IFV_ON=false; // 🌀 One More Life event — switched OFF for now (set to true to bring it back)
+const IFV_ON=true; // 🌀 One More Life event — switched OFF for now (set to true to bring it back)
 /* =====================================================
    DATA
 ===================================================== */
@@ -710,8 +714,8 @@ const CLASSES = {
 Object.assign(CLASSES.scientist,{tier:1,sk:"analyze",uses:1,bonus:{}});
 Object.assign(CLASSES.engineer,{tier:1,sk:"shield",uses:1,bonus:{hp:20}});
 Object.assign(CLASSES.medic,{tier:1,sk:"heal",uses:1,bonus:{regen:1}});
-Object.assign(CLASSES.reporter,{tier:2,from:"scientist",sk:"interview",uses:2,bonus:{exp:.25},desc:"Bonus: +25% EXP.<br>Skill <b>Interview ×2</b>: reveals which passive form is tested."});
-Object.assign(CLASSES.ranger,{tier:2,from:"engineer",sk:"second",uses:2,bonus:{hp:20},desc:"Bonus: +20 max HP.<br>Skill <b>Second Chance ×2</b>: if your answer is wrong, try that question again with no damage."});
+Object.assign(CLASSES.reporter,{tier:2,from:"scientist",sk:"interview",uses:2,bonus:{exp:.25,speed:.4},desc:"Bonus: +25% EXP.<br>Skill <b>Interview ×2</b>: reveals which passive form is tested. · 👟 <b>Swift Step</b>: walk 40% faster."});
+Object.assign(CLASSES.ranger,{tier:2,from:"engineer",sk:"second",uses:2,bonus:{hp:20,speed:.4},desc:"Bonus: +20 max HP.<br>Skill <b>Second Chance ×2</b>: if your answer is wrong, try that question again with no damage. · 👟 <b>Swift Step</b>: walk 40% faster."});
 CLASSES.scientist.desc="Skill <b>Analyze</b>: removes 2 wrong answers, once per battle.";
 CLASSES.engineer.desc="Bonus: +20 max HP.<br>Skill <b>Shield</b>: blocks the damage of your next wrong answer, once per battle.";
 CLASSES.medic.desc="Bonus: HP recovers 3× faster on the map.<br>Skill <b>Heal</b>: restores 60 HP in battle, once per battle.";
@@ -726,10 +730,10 @@ const NOVICE_OUTFITS=[{n:"Uniform Pants",body:"#ffffff",trim:"#5b3a1e",pants:"#b
  {n:"Cozy Hoodie",body:"#8b5cf6",trim:"#c4b5fd",pants:"#1e3a8a",coat:true},{n:"Denim Jacket",body:"#3b82f6",trim:"#f8fafc",pants:"#111827",coat:true},{n:"Sun Dress",body:"#facc15",trim:"#ffffff",pants:"#f59e0b",skirt:true},{n:"Polo Shirt",body:"#10b981",trim:"#ffffff",pants:"#57534e"},{n:"Varsity Jacket",body:"#b91c1c",trim:"#fef3c7",pants:"#1f2937",coat:true,varsity:true,ss:false}];
 Object.assign(CLASSES,{
  novice:{name:"Novice",icon:"🎒",tier:0,sk:null,uses:0,bonus:{},desc:"No job yet. Clear the <b>Present District</b> to choose your first job!",outfits:NOVICE_OUTFITS},
- chemist:{name:"Eco-Chemist",icon:"⚗️",tier:2,from:"scientist",sk:"analyze",uses:2,bonus:{time:3},desc:"Bonus: +3 seconds for every question.<br>Skill <b>Analyze ×2</b>: removes 2 wrong answers.",outfits:CLASSES.scientist.outfits},
- builder:{name:"Eco-Builder",icon:"🏗️",tier:2,from:"engineer",sk:"shield",uses:2,bonus:{hp:40},desc:"Bonus: +40 max HP.<br>Skill <b>Shield ×2</b>: blocks the damage of your next wrong answer.",outfits:CLASSES.engineer.outfits},
- doctor:{name:"Eco-Doctor",icon:"👩‍⚕️",tier:2,from:"medic",sk:"heal",uses:2,bonus:{regen:1},desc:"Bonus: HP recovers 3× faster on the map.<br>Skill <b>Heal ×2</b>: restores 60 HP in battle.",outfits:CLASSES.medic.outfits},
- herbalist:{name:"Eco-Herbalist",icon:"🌱",tier:2,from:"medic",sk:"heal",uses:2,bonus:{food:1,heal:20},desc:"Bonus: food restores 2× HP.<br>Skill <b>Herbal Heal ×2</b>: restores 80 HP in battle.",outfits:HERB_OUTFITS},
+ chemist:{name:"Eco-Chemist",icon:"⚗️",tier:2,from:"scientist",sk:"analyze",uses:2,bonus:{time:3,speed:.4},desc:"Bonus: +3 seconds for every question.<br>Skill <b>Analyze ×2</b>: removes 2 wrong answers. · 👟 <b>Swift Step</b>: walk 40% faster.",outfits:CLASSES.scientist.outfits},
+ builder:{name:"Eco-Builder",icon:"🏗️",tier:2,from:"engineer",sk:"shield",uses:2,bonus:{hp:40,speed:.4},desc:"Bonus: +40 max HP.<br>Skill <b>Shield ×2</b>: blocks the damage of your next wrong answer. · 👟 <b>Swift Step</b>: walk 40% faster.",outfits:CLASSES.engineer.outfits},
+ doctor:{name:"Eco-Doctor",icon:"👩‍⚕️",tier:2,from:"medic",sk:"heal",uses:2,bonus:{regen:1,speed:.4},desc:"Bonus: HP recovers 3× faster on the map.<br>Skill <b>Heal ×2</b>: restores 60 HP in battle. · 👟 <b>Swift Step</b>: walk 40% faster.",outfits:CLASSES.medic.outfits},
+ herbalist:{name:"Eco-Herbalist",icon:"🌱",tier:2,from:"medic",sk:"heal",uses:2,bonus:{food:1,heal:20,speed:.4},desc:"Bonus: food restores 2× HP.<br>Skill <b>Herbal Heal ×2</b>: restores 80 HP in battle. · 👟 <b>Swift Step</b>: walk 40% faster.",outfits:HERB_OUTFITS},
  masterchem:{name:"Master Chemist",icon:"🧪",tier:3,from:"chemist",sk:"analyze",uses:3,bonus:{time:5,speed:.4},desc:"Bonus: +5 seconds for every question.<br>Skill <b>Analyze ×3</b> · 👟 <b>Swift Step</b>: walk 40% faster.",outfits:CLASSES.scientist.outfits},
  editor:{name:"Chief Editor",icon:"🗞️",tier:3,from:"reporter",sk:"interview",uses:3,bonus:{exp:.4,speed:.4},desc:"Bonus: +40% EXP.<br>Skill <b>Interview ×3</b> · 👟 <b>Swift Step</b>: walk 40% faster.",outfits:CLASSES.reporter.outfits},
  masterbuild:{name:"Master Builder",icon:"🏛️",tier:3,from:"builder",sk:"shield",uses:3,bonus:{hp:70,speed:.4},desc:"Bonus: +70 max HP.<br>Skill <b>Shield ×3</b> · 👟 <b>Swift Step</b>: walk 40% faster.",outfits:CLASSES.engineer.outfits},
@@ -1098,7 +1102,7 @@ const BOT_PERSONA={
 function botContextLines(){const L=[],n=S?S.cleared.length:0;
   if(n<1)L.push("has anyone talked to Auntie Noi yet?","the slime near the houses looks easy… right?");
   if(n>=1&&n<3)L.push("I'm going to choose my first job soon!","the Past Pier quest is about past passive, so: was/were + V3");
-  if(n>=3)L.push("Third job = Swift Step. walking so fast now 👟","the boss is near the Bang Pho riverside, be careful");
+  if(n>=3)L.push("second job = Swift Step. walking so fast now 👟","the boss is near the Bang Pho riverside, be careful");
   if(S&&mqS("rain").st===1)L.push("it's raining so hard! the drains are full of plastic 🌧️","75 mm/h of rain… our drains can only take about 60!");
   if(S&&mqS("pm").st===1)L.push("cough cough… the PM2.5 is so high today 😷","the dust limit is 37.5 µg/m³, right?");
   if(S&&mqS("calm").st===1)L.push("everyone feels so tense lately 😣 the heat, the noise, the dust…","The Windy Pop is helping people feel less stressed 🎤💜");
@@ -1395,12 +1399,12 @@ function toggleMute(){initAudio();muted=!muted;if(muted&&bgSong)bgSong.pause();t
 
 
 /* ===== JOB ADVANCEMENT ===== */
-const JOB_AT={z1:1,z2:2,z3:3};
+const JOB_AT={z1:1,z2:2}; // only 2 job advancements (3rd jobs stay defined so old saves still work)
 function checkJob(){if(!S||!S.started||B)return false;const need=S.cleared.reduce((m,id)=>Math.max(m,JOB_AT[id]||0),0);if(job().tier>=need)return false;
   if(DROPS.some(d=>!d.food))return false;if(document.querySelector(".win.pop:not([style*='display: none'])"))return false;jobWin();return true;}
 function jobWin(){const cur=job(),ch=jobChoices();if(!ch.length)return;const t=cur.tier+1,tt=["","1st","2nd","3rd"][t];
   const head=t===1?`🎉 You cleared the first district! It's time to choose your <b>first job</b>. Each job has a different <b>skill</b> for battles.`:
-    t===2?`🌟 <b>Second Job Advancement!</b> You are now a strong ${cur.icon} ${cur.name}. Choose your path — each path has a stronger skill you can use <b>twice</b> per battle.`:
+    t===2?`🌟 <b>Second Job Advancement!</b> You are now a strong ${cur.icon} ${cur.name}. Choose your path — each path has a stronger skill you can use <b>twice</b> per battle, and you learn <b>👟 Swift Step</b> — you walk 40% faster! This is your <b>final job</b>.`:
     `👑 <b>Third Job Advancement!</b> Your skill can now be used <b>3 times</b> per battle, and you learn <b>👟 Swift Step</b> — you walk 40% faster!`;
   openWin("wJob",`🎓 ${tt} Job Advancement`,`<p style="margin:0 0 10px">${head}</p><div id="jobRow">${ch.map(k=>{const c=CLASSES[k];return `<button class="classbtn" data-k="${k}" style="display:flex;gap:10px;align-items:center;width:100%;margin-bottom:8px;text-align:left"><canvas width="96" height="108" style="width:64px;height:72px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 30%,#67e8f9,#4338ca)"></canvas><span><b>${c.icon} ${c.name}</b><br><span class="muted">${c.desc}</span></span></button>`;}).join("")}</div>
    <div class="row"><span class="muted" style="font-size:11.5px">${t===1?"Tip: you can change outfits later in 🎒 Bag.":"Your outfit style changes with your job."}</span><span class="sp"></span><button class="rbtn gold" id="jobOk" disabled>Choose a job</button></div>`,{w:520,recenter:true,noClose:true});
@@ -1816,10 +1820,10 @@ function karaNorm(x){return String(x||"").toLowerCase().replace(/[’‘`]/g,"'"
 function karaOpen(quest){const n=KARA.reduce((a,[,L])=>a+L.join(" ").split("[").length-1,0);let bi=0;
   const body=KARA.map(([t,L])=>`<div class="kSec">[${t}]</div>`+L.map(line=>`<div class="kLine">${line.replace(/\[([^|\]]+)\|([^\]]+)\]/g,(m,a,h)=>{const i=bi++;return `<span class="kWrap"><input class="kIn" data-i="${i}" data-a="${a.replace(/"/g,"&quot;")}" style="width:${(Math.max(3,a.length)*.62+1.4).toFixed(2)}em" autocomplete="off" autocapitalize="off" spellcheck="false" disabled><span class="kHint">(${h})</span></span>`;})}</div>`).join("")).join("");
   openWin("wKara","🎤 Sing-Along Challenge",`<div class="kTop"><div style="flex:1"><b>The Tense City</b> <span class="muted" style="font-size:12px">feat. The Windy Pop</span><br><span class="muted" style="font-size:12px">Listen and type the missing words — finish before the song ends! Most answers are <b>passive voice</b> (be + V3).</span></div></div>
-    <div class="kBar"><div id="kFill"></div></div><div class="kStat"><span id="kTime">⏱ 3:53</span><span id="kScore">✅ 0 / ${n}</span><span class="muted" id="kBest">${S.karaBest!=null?`Best: ${S.karaBest} / ${n}`:""}</span></div>
+    <div class="kBar"><div id="kFill"></div></div><div class="kStat"><span id="kTime">⏱ 3:46</span><span id="kScore">✅ 0 / ${n}</span><span class="muted" id="kBest">${S.karaBest!=null?`Best: ${S.karaBest} / ${n}`:""}</span></div>
     <div id="kRes"></div><div class="kLyrics" id="kLyrics">${body}</div>
     <div class="row" style="margin-top:8px"><button class="rbtn gold" id="kGo">▶ Start the song</button><span class="sp"></span><button class="rbtn" id="kStop">■ Stop</button></div>`,{w:640,recenter:true});
-  KA={n,ok:new Set(),done:false,audio:null,raf:0,wasMuted:muted,dur:233,quest:!!quest&&mqS("sing").st===1};
+  KA={n,ok:new Set(),done:false,audio:null,raf:0,wasMuted:muted,dur:226,quest:!!quest&&mqS("sing").st===1};
   const fit=()=>{const w=$("wKara"),bd=w&&w.querySelector(".bd"),box=$("kLyrics");if(!bd||!box)return;box.style.maxHeight="none";box.style.height="";const other=bd.scrollHeight-box.offsetHeight;box.style.maxHeight=Math.max(shortLand()?80:150,bd.clientHeight-other-6)+"px";bd.scrollTop=0;};
   fit();requestAnimationFrame(fit);window.addEventListener("resize",fit);
   $("kGo").onclick=karaStart;$("kStop").onclick=()=>{karaEnd(true);closeWin("wKara");};
@@ -4350,7 +4354,7 @@ function openHelp(){setTimeout(()=>{const b=$("prBtn");if(b)b.onclick=()=>{S.pre
   <p>❤️ <b>HP</b> goes down when a monster attacks you (wrong answer or time's up). If HP reaches 0, you faint and return to Yothinburana School.</p>
   <p>🍱 HP recovers very slowly. Eat food from your 🎒 Bag — get it from monster drops or buy it with 💧 Eco Points at Pa Ead's Thai Food cart.</p>
   <p>💬 Stand next to someone and press <b>E</b> to talk (or click / tap them). 🎵 Finish <b>all</b> quests (story + side quests) to unlock the <b>Music Player</b>.</p>
-  <p>🎓 <b>Jobs:</b> Novice → 1st job after District 1 (3 choices) → 2nd job after District 2 (2 paths) → 3rd job after District 3 (skill ×3 + 👟 Swift Step). ⭐ Every level up: <b>+20 max HP</b>.</p>
+  <p>🎓 <b>Jobs:</b> Novice → 1st job after District 1 (3 choices) → 2nd job after District 2 (2 paths · skill ×2 + 👟 Swift Step) — that is the final job. ⭐ Every level up: <b>+20 max HP</b>.</p>
   <p>🚌 <b>Green Wheels:</b> after District 1, learn about fuels from <b>Kru Pakorn</b> (Science Lab), then help <b>Khun Pim</b> change the fuel of the tuk-tuk, the city bus, the songthaew and the motorcycle taxi. Choose the fuel with the lowest <b>greenhouse gas emission intensity</b>!</p>
   <p>📱 <b>Focus_M5</b> (an M.5 student with an iPad) walks near you and gives tips about what to do next. Click her any time you are stuck!</p>
   <p>🌟 <b>Side quests:</b> a blue <b>?</b> means a side quest. Help <b>Khun Pim</b> with Green Wheels and more!</p>
@@ -4448,7 +4452,7 @@ const TUTORIAL=[
  "⚔️ <b>Battles:</b> Click the monster to fight. Answer each question <b>before the timer runs out</b>. Correct answer = you attack. Wrong answer = the monster attacks you. Get at least <b>60%</b> correct to win!",
  "🎁 <b>Collect the item!</b> When you win, the monster <b>drops an item</b> on the ground. <b>Walk over it to pick it up.</b> Every item is a clue for the story — you can't continue without it!",
  "❤️ <b>Stay healthy!</b> Wrong answers make you lose <b>HP</b>, and HP recovers very slowly. Eat the <b>food that monsters drop</b>, or buy Thai food with 💧 Eco Points at <b>Pa Ead's Thai Food</b> cart.",
- "🎓 <b>Jobs:</b> You start as a <b>Novice</b>. A new job <b>is chosen</b> after the <b>1st</b>, <b>2nd</b> and <b>3rd districts</b>. The 3rd job gives you <b>👟 Swift Step</b> (walk faster)! Every <b>level up</b> gives <b>+20 max HP</b>.",
+ "🎓 <b>Jobs:</b> You start as a <b>Novice</b>. A new job <b>is chosen</b> after the <b>1st</b> and <b>2nd districts</b> — 2 jobs in total. The 2nd job gives you <b>👟 Swift Step</b> (walk faster)! Every <b>level up</b> gives <b>+20 max HP</b>.",
  "🌟 <b>Side quests:</b> Look for the blue <b>?</b> above a person — for example <b>Khun Pim</b>, <b>Nong Dao</b> or <b>Teacher Banana</b>. 🎄 <b>Mr. Holly</b> (near the Community Hall) has a Christmas <b>event quest</b>!",
  "🎒 <b>Your tools:</b> The buttons at the bottom open your <b>Bag</b>, <b>Quests</b>, <b>Scrolls</b> and <b>Help</b>. In battle, open <b>🍱 Items</b> to use food or special items.",
  "☣ <b>Your goal:</b> Watch the <b>City Toxic Intensity</b> bar at the top. Clear all 6 districts to bring it down to <b>0%</b>, then write the story summary at the Community Hall.",
@@ -4866,7 +4870,7 @@ function createScreen(){lockLandscape();if(!musicTimer&&!bgSong?.played?.length)
        <div class="mkg" data-g="ac"><div class="lab">Accessories</div><div id="acRow" class="fitrow">${ACCS.map(([v,n])=>`<span class="pill" data-ac="${v}">${n}</span>`).join("")}</div></div>
        <div class="mkg" data-g="fpv"><div class="lab">Face preview</div><canvas id="facePv" width="240" height="240" style="width:120px;height:120px;border-radius:18px;background:radial-gradient(circle at 50% 30%,#a5f3fc,#6366f1)"></canvas></div></div>
      <div class="mksec s-cls"><div class="mkg on" data-g="nm"><div class="lab" style="margin-top:0">Character name</div><input class="ti" id="nm" maxlength="16" placeholder="Your name or nickname">
-       <div class="tip" style="margin-top:12px">🎒 You start as a <b>Novice</b>. Clear the first district to choose your <b>first job</b> — and you can advance to a <b>2nd</b> and <b>3rd job</b> later!</div></div></div>
+       <div class="tip" style="margin-top:12px">🎒 You start as a <b>Novice</b>. Clear the first district to choose your <b>first job</b> — and you can advance to a <b>2nd job</b> later!</div></div></div>
      <div class="mksec s-out"><div class="mkg" data-g="of"><div class="lab">Outfit</div><div class="outfits fitrow" id="ofRow">${job().outfits.map((_,i)=>`<div class="ofc" data-o="${i}"><canvas width="128" height="144"></canvas><span></span></div>`).join("")}</div></div></div></div>
    <div class="row mkfoot"><button class="rbtn" id="mkBack">◀ Back</button><span class="sp"></span><button class="rbtn gold" id="mkOk" style="padding:10px 22px">Start Adventure ▶</button></div>`,{w:900,noClose:true,recenter:true});
   document.querySelectorAll("#mkTabs2 button").forEach(b=>b.onclick=()=>{sfx.click();document.querySelectorAll("#mkTabs2 button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("#mkGrid .mkg").forEach(g=>g.classList.toggle("on",g.dataset.g===b.dataset.g));fitMaker();requestAnimationFrame(fitMaker);b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});});
