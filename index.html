@@ -1816,10 +1816,10 @@ function karaNorm(x){return String(x||"").toLowerCase().replace(/[’‘`]/g,"'"
 function karaOpen(quest){const n=KARA.reduce((a,[,L])=>a+L.join(" ").split("[").length-1,0);let bi=0;
   const body=KARA.map(([t,L])=>`<div class="kSec">[${t}]</div>`+L.map(line=>`<div class="kLine">${line.replace(/\[([^|\]]+)\|([^\]]+)\]/g,(m,a,h)=>{const i=bi++;return `<span class="kWrap"><input class="kIn" data-i="${i}" data-a="${a.replace(/"/g,"&quot;")}" style="width:${(Math.max(3,a.length)*.62+1.4).toFixed(2)}em" autocomplete="off" autocapitalize="off" spellcheck="false" disabled><span class="kHint">(${h})</span></span>`;})}</div>`).join("")).join("");
   openWin("wKara","🎤 Sing-Along Challenge",`<div class="kTop"><div style="flex:1"><b>The Tense City</b> <span class="muted" style="font-size:12px">feat. The Windy Pop</span><br><span class="muted" style="font-size:12px">Listen and type the missing words — finish before the song ends! Most answers are <b>passive voice</b> (be + V3).</span></div></div>
-    <div class="kBar"><div id="kFill"></div></div><div class="kStat"><span id="kTime">⏱ 3:45</span><span id="kScore">✅ 0 / ${n}</span><span class="muted" id="kBest">${S.karaBest!=null?`Best: ${S.karaBest} / ${n}`:""}</span></div>
+    <div class="kBar"><div id="kFill"></div></div><div class="kStat"><span id="kTime">⏱ 3:53</span><span id="kScore">✅ 0 / ${n}</span><span class="muted" id="kBest">${S.karaBest!=null?`Best: ${S.karaBest} / ${n}`:""}</span></div>
     <div id="kRes"></div><div class="kLyrics" id="kLyrics">${body}</div>
     <div class="row" style="margin-top:8px"><button class="rbtn gold" id="kGo">▶ Start the song</button><span class="sp"></span><button class="rbtn" id="kStop">■ Stop</button></div>`,{w:640,recenter:true});
-  KA={n,ok:new Set(),done:false,audio:null,raf:0,wasMuted:muted,dur:225,quest:!!quest&&mqS("sing").st===1};
+  KA={n,ok:new Set(),done:false,audio:null,raf:0,wasMuted:muted,dur:233,quest:!!quest&&mqS("sing").st===1};
   const fit=()=>{const w=$("wKara"),bd=w&&w.querySelector(".bd"),box=$("kLyrics");if(!bd||!box)return;box.style.maxHeight="none";box.style.height="";const other=bd.scrollHeight-box.offsetHeight;box.style.maxHeight=Math.max(shortLand()?80:150,bd.clientHeight-other-6)+"px";bd.scrollTop=0;};
   fit();requestAnimationFrame(fit);window.addEventListener("resize",fit);
   $("kGo").onclick=karaStart;$("kStop").onclick=()=>{karaEnd(true);closeWin("wKara");};
@@ -1851,7 +1851,7 @@ function karaEnd(silent){if(!KA||KA.done)return;KA.done=true;cancelAnimationFram
   $("kBest").textContent=`Best: ${S.karaBest} / ${n}`;$("kGo").textContent="↻ Try again";$("wKara").querySelector(".body,.wbody")?.scrollTo?.({top:0,behavior:"smooth"});
   stopAudio();} // a perfect run lets the song play on
 /* ===== CREDITS ===== */
-const CRED_CUE=150; // ⏱ when "Twelve krathongs were collected…" is sung: seconds from the start (e.g. 175), or a negative number = seconds before the song ends
+const CRED_CUE=161; // ⏱ when "Twelve krathongs were collected…" is sung: seconds from the start (e.g. 175), or a negative number = seconds before the song ends
 const CREDIT_SONG={src:"credit-song.mp3",title:"The Tense City (feat. The Windy Pop)",by:"Teacher Meeny"}; // put the song file name in src, e.g. "credit-song.mp3"
 const REFS_HTML=`
    <h2>Facts &amp; figures</h2>
@@ -1868,7 +1868,7 @@ ${IFV_ON?`   <div class="rf"><span class="k">🌀 One More Life event</span><spa
    <div class="rf"><span class="k">🎵 In-game music</span><span class="v">Made with code <i class="mut">· Web Audio</i></span></div>
    <h2>Tools &amp; AI</h2>
    <div class="rf"><span class="k">💻 Game code, art &amp; some story text</span><span class="v ai">Claude (Anthropic) — AI assistant</span><span class="n">developed under the direction of Teacher Meeny</span></div>
-   <div class="rf"><span class="k">🎼 Song arrangement</span><span class="v ai">Suno AI <i class="mut">· Free plan</i></span><span class="n">${IFV_ON?"“The Tense City” and “One More Life” — both from Teacher Meeny’s own demos":"“The Tense City” — from Teacher Meeny’s own demo"} · the arranged ${IFV_ON?"recordings are":"recording is"} owned by Suno and used for non-commercial, educational purposes only</span></div>
+   <div class="rf"><span class="k">🎼 Song arrangement</span><span class="v ai">Suno AI <i class="mut">· Pro plan</i></span><span class="n">“The Tense City” — from Teacher Meeny’s own demo · made and downloaded on a paid Suno Pro plan, which grants commercial-use rights</span></div>${IFV_ON?`<div class="rf"><span class="k">🎼 Event song arrangement</span><span class="v ai">Suno AI <i class="mut">· Free plan</i></span><span class="n">“One More Life” — from Teacher Meeny’s own demo · used for non-commercial, educational purposes only</span></div>`:""}
    <div class="rf"><span class="k">🔤 Fonts</span><span class="v">Poppins &amp; Kanit</span><span class="n">Google Fonts · SIL Open Font License</span></div>
    <div class="rf ok"><span class="v">✅ All lessons, questions and facts were checked by the teacher.</span></div>
    <h2>Please note</h2>
@@ -1877,7 +1877,7 @@ ${IFV_ON?`   <div class="rf"><span class="k">🌀 One More Life event</span><spa
    <div class="rf note"><span class="v">🙏 With permission</span><span class="n">Teacher Banana, Kru Pakorn and The Windy Pop appear in this game with their permission.</span></div>
 `;
 function openRefs(){openWin("wRefs","📚 Sources & Credits",`<div class="refsTop"><div class="rtCard"><span class="rtK">🎮 Created, written &amp; designed by</span><b>Teacher Meeny</b><span class="rtN">English Teacher · Yothinburana School</span></div>
-   <div class="rtCard song"><span class="rtK">🎵 Original song</span><b>${esc(CREDIT_SONG.title||"The Tense City")}</b><span class="rtN">Lyrics &amp; melody by Teacher Meeny · arranged with Suno AI (Free plan)</span></div></div>
+   <div class="rtCard song"><span class="rtK">🎵 Original song</span><b>${esc(CREDIT_SONG.title||"The Tense City")}</b><span class="rtN">Lyrics &amp; melody by Teacher Meeny · arranged with Suno AI (Pro plan)</span></div></div>
    <p class="refsIntro">Where the facts, stories, music and tools in this game come from 👇</p><div class="refsWin">${REFS_HTML}</div>`,{w:820,recenter:true,full:true});}
 let credAudio=null,credRAF=null;
 function showCredits(){const ov=$("credits"),roll=$("credRoll");if(!ov||ov.classList.contains("on"))return;
@@ -1902,8 +1902,8 @@ function showCredits(){const ov=$("credits"),roll=$("credRoll");if(!ov||ov.class
    <h2>Created, written &amp; designed by</h2><div class="big hero">Teacher Meeny</div><div class="sub">English Teacher · Yothinburana School</div>
    <div class="tags"><span>📖 Story</span><span>✏️ Passive voice lessons</span><span>🗺️ Quests</span><span>🎮 Game design</span></div>
    ${CREDIT_SONG.src?(()=>{const m=String(CREDIT_SONG.title||"").match(/^(.*?)\s*\((feat\.[^)]*)\)\s*$/),tt=m?m[1]:CREDIT_SONG.title,ft=m?m[2]:"";return `<h2>Original song</h2>${tt?`<div class="big song">♪ ${esc(tt)}</div>`:""}${ft?`<div class="sub">${esc(ft).replace(/^feat\./,"feat.")}</div>`:""}
-   <div class="songT"><span>Lyrics &amp; melody</span><b class="hl">${esc(CREDIT_SONG.by||"Teacher Meeny")}</b><span>Demo</span><b>GarageBand <i class="mut">(original)</i></b><span>Arrangement</span><b class="ai">Suno AI <i class="mut">(Free plan)</i></b></div>
-   <div class="songN">Non-commercial, educational use only</div>`;})():""}
+   <div class="songT"><span>Lyrics &amp; melody</span><b class="hl">${esc(CREDIT_SONG.by||"Teacher Meeny")}</b><span>Demo</span><b>GarageBand <i class="mut">(original)</i></b><span>Arrangement</span><b class="ai">Suno AI <i class="mut">(Pro plan)</i></b></div>
+   <div class="songN">Made on a Suno Pro plan · commercial-use rights</div>`;})():""}
    <h2>Cast</h2><div class="cast">${mainCast.map(([[n,r],i])=>cm(n,r,i)).join("")}</div>
    <h2>In-Tents Park</h2><div class="cast">${grp(G_PARK).map(([[n,r],i])=>cm(n,r,i)).join("")}</div>
    ${isCast?`<h2>IS Project Team</h2><div class="cast">${isCast}</div>`:""}
@@ -4818,7 +4818,7 @@ function titleScreen(){
    <div class="row" style="justify-content:center;margin:10px 0"><button class="rbtn gold" id="tNew" style="padding:11px 24px;font-size:14px">▶ Create Character</button>
    ${saved&&saved.started?`<button class="rbtn" id="tCont" style="padding:11px 20px">⏩ Continue · ${esc(saved.name)} · Lv ${1+Math.floor(saved.xp/100)} · ${saved.cleared.length}/6</button>`:""}</div>
    <div class="row" style="justify-content:center;margin:2px 0 0">${cloudAvail()?"":`<button class="rbtn" id="tCode" style="padding:7px 16px;font-size:12.5px">🔑 Load a Save Code</button>`}<button class="rbtn" id="tRefs" style="padding:7px 16px;font-size:12.5px">📚 Sources &amp; Credits</button>${prevHero()&&(!saved||prevHero().name!==saved.name)?`<button class="rbtn" id="tPrev" style="padding:7px 16px;font-size:12.5px">↩️ Bring back ${esc(prevHero().name)} · Lv ${1+Math.floor(prevHero().xp/100)}</button>`:""}</div>
-   <p class="muted" style="text-align:center;font-size:11px;margin:12px 0 0">A fictional learning story set near Yothinburana School and the Wat Soi Thong community<br>🎧 Game music is made with code · ending song arranged with Suno AI · ${cloudAvail()?"💾 Progress saves automatically · 🌐 Log in to play on any device":"💾 Progress saves on this device · 🔑 Use a Save Code to move to another device"}</p>`,{w:560,noClose:true,recenter:true});
+   <p class="muted" style="text-align:center;font-size:11px;margin:12px 0 0">A fictional learning story set near Yothinburana School and the Wat Soi Thong community<br>🎧 Game music is made with code · ending song arranged with Suno AI (Pro plan) · ${cloudAvail()?"💾 Progress saves automatically · 🌐 Log in to play on any device":"💾 Progress saves on this device · 🔑 Use a Save Code to move to another device"}</p>`,{w:560,noClose:true,recenter:true});
   $("tNew").onclick=()=>{initAudio();sfx.click();
     if(!(saved&&saved.started)){closeWin("wTitle");createScreen();return;}
     openWin("wNewWarn","⚠️ Start a new hero?",`<p style="margin:0 0 8px">This device already has <b>${esc(saved.name)}</b> · Lv ${1+Math.floor(saved.xp/100)} · ${saved.cleared.length}/6.</p><p style="margin:0 0 10px">If you create a new hero, <b>${esc(saved.name)}</b> will be replaced. Do you want to keep playing as <b>${esc(saved.name)}</b> instead?</p>
