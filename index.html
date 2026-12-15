@@ -620,6 +620,7 @@ body.inIfv #hud,body.inIfv #trk,body.inIfv .toast{visibility:hidden}
 /* 🌐 online save + teacher dashboard */
 .tCloud{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);font-size:12.5px;text-align:center}.tCloud .rbtn{width:auto;margin:0;padding:7px 14px}.tCloud .ok{color:#86efac}
 .lgL{display:block;font-size:13px;font-weight:700;margin:6px 0}.lgL .ti{display:block;width:100%;margin-top:3px}.lgMsg{min-height:18px;font-size:13px;margin-top:6px}
+.lgSw{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;text-align:center}.lgSw a{color:#a5b4fc;font-weight:700;text-decoration:none}.lgSw a:hover{text-decoration:underline}
 .tdWrap{overflow:auto;max-height:calc(100vh - 220px);border-radius:10px;border:1px solid rgba(255,255,255,.12)}.tdT{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}.tdT th,.tdT td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}.tdT th{position:sticky;top:0;background:#0f172a;z-index:1}.tdT td.g{color:#4ade80;font-weight:700}.tdT td.y{color:#facc15;font-weight:700}.tdT td.r{color:#f87171;font-weight:700}.tdT .rbtn{width:auto;margin:0;padding:3px 8px}
 /* 📲 Home Screen gate (phones & tablets on the website) */
 #hsGate{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 20%,#4c1d95,#0b0a1f 75%);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;color:#f8fafc;font-family:Poppins,Kanit,sans-serif}
@@ -1183,9 +1184,9 @@ async function cloudBE(){if(CL.be)return CL.be;if(window.CLOUD_MOCK)return CL.be
     list:async()=>{const q=await F.getDocs(F.collection(db,"players"));return q.docs.map(d=>({id:d.id,...d.data()}));},
     unlock:pid=>F.setDoc(F.doc(db,"players",pid),{uid:null},{merge:true})};}
 function cloudErr(e,create){const c=String((e&&e.code)||e||"");
-  if(c.includes("email-already-in-use"))return "This class + student number already has an account. Tap 🔓 Log in instead.";
+  if(c.includes("email-already-in-use"))return "This class + student number already has an account. Tap 🔓 Log in below instead.";
   if(c.includes("weak-password"))return "The PIN must be 4 numbers.";
-  if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found")||c.includes("invalid-login"))return create?"Sorry, the account couldn't be created.":"Wrong class, student number or PIN. 🤔 First time here? Tap ✨ Create my account.";
+  if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found")||c.includes("invalid-login"))return create?"Sorry, the account couldn't be created.":"Wrong class, student number or PIN. 🤔 First time here? Tap ✨ Create my account below.";
   if(c.includes("network")||c.includes("Failed to fetch")||c.includes("import"))return "Can't reach the game server. Check the internet, then try again. You can still play offline. ("+String(e&&e.message||c).slice(0,80)+")";
   if(c.includes("api-key")||c.includes("configuration-not-found")||c.includes("operation-not-allowed"))return "The game server isn't set up correctly — please tell your teacher. ("+c.slice(0,60)+")";
   if(c.includes("too-many-requests"))return "Too many tries. Please wait a minute and try again.";
@@ -1226,24 +1227,28 @@ function cloudBar(){if(!cloudAvail())return;const bd=document.querySelector("#wT
     :`<button class="rbtn gold" id="tcIn">🌐 Log in to save online</button><span class="muted">Use your class, student number and PIN — then play on any device!</span>`;
   if($("tcIn"))$("tcIn").onclick=()=>{initAudio();sfx.click();loginWin();};
   if($("tcOut"))$("tcOut").onclick=async()=>{sfx.click();await cloudLogout();titleScreen();toast("👋 Logged out. Your game is saved online.");};}
-function loginWin(msg){const m=cloudMemo()||{};
-  openWin("wLogin","🌐 Log in · Save Online",`<p style="margin:0 0 8px;font-size:13px">Log in, and your game <b>is saved</b> online. Then you can play on <b>any</b> device! 📱💻</p>
+function loginWin(msg,mode){const m=cloudMemo()||{},nw=mode==="new";
+  openWin("wLogin",nw?"✨ Create my account":"🔓 Log in · Save Online",(nw?`<p style="margin:0 0 8px;font-size:13px">First time here? Make your account <b>once</b>. Then your game <b>is saved</b> online, and you can play on <b>any</b> device! 📱💻</p>`:`<p style="margin:0 0 8px;font-size:13px">Welcome back! Log in, and your game <b>is saved</b> online. 📱💻</p>`)+`
    <label class="lgL">Class <span class="muted">(e.g. M.6/1)</span><input class="ti" id="lgC" maxlength="10" autocomplete="off" value="${esc(m.cls||"")}"></label>
    <label class="lgL">Student number <span class="muted">(เลขประจำตัว)</span><input class="ti" id="lgS" maxlength="10" inputmode="numeric" autocomplete="off" value="${esc(m.sid||"")}"></label>
-   <label class="lgL">PIN <span class="muted">(4 numbers — don't tell your friends! 🤫)</span><input class="ti" id="lgP" type="password" maxlength="4" inputmode="numeric" autocomplete="off"></label>
+   <label class="lgL">${nw?"Make a PIN":"PIN"} <span class="muted">(4 numbers — don't tell your friends! 🤫)</span><input class="ti" id="lgP" type="password" maxlength="4" inputmode="numeric" autocomplete="off"></label>
+   ${nw?`<label class="lgL">Type your PIN again<input class="ti" id="lgP2" type="password" maxlength="4" inputmode="numeric" autocomplete="off"></label>`:""}
    <div id="lgMsg" class="lgMsg">${msg?esc(msg):""}</div>
-   <div class="row" style="margin-top:8px"><button class="rbtn gold" id="lgIn">🔓 Log in</button><button class="rbtn" id="lgNew">✨ Create my account</button><span class="sp"></span><button class="rbtn" id="lgOff">Play offline</button></div>
-   <p class="muted" style="font-size:11.5px;margin:8px 0 0">Forgot your PIN? Ask your teacher to unlock your account.</p>`,{w:460,recenter:true});
-  ["lgC","lgS","lgP"].forEach(id=>{$(id).onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")$("lgIn").click();};});
-  const go=async create=>{const say=t=>{$("lgMsg").innerHTML=t;};say(create?"⏳ Creating your account…":"⏳ Logging in…");$("lgIn").disabled=$("lgNew").disabled=true;
-    try{const r=await cloudLogin($("lgC").value,$("lgS").value,$("lgP").value,create);sfx.ok();closeWin("wLogin");
+   <div class="row" style="margin-top:8px"><button class="rbtn gold" id="lgGo">${nw?"✨ Create my account":"🔓 Log in"}</button><span class="sp"></span><button class="rbtn" id="lgOff">Play offline</button></div>
+   <div class="lgSw">${nw?`Already have an account? <a href="#" id="lgSw">🔓 Log in</a>`:`First time here? <a href="#" id="lgSw">✨ Create my account</a>`}</div>
+   ${nw?`<p class="muted" style="font-size:11.5px;margin:6px 0 0">Remember your PIN! You need it every time you log in.</p>`:`<p class="muted" style="font-size:11.5px;margin:6px 0 0">Forgot your PIN? Ask your teacher to unlock your account.</p>`}`,{w:440,recenter:true});
+  const ids=nw?["lgC","lgS","lgP","lgP2"]:["lgC","lgS","lgP"];ids.forEach(id=>{$(id).onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")$("lgGo").click();};});
+  $("lgSw").onclick=e=>{e.preventDefault();sfx.click();closeWin("wLogin");loginWin("",nw?"in":"new");};
+  const go=async create=>{const say=t=>{$("lgMsg").innerHTML=t;};
+    if(create){const p=$("lgP").value.trim();if(!/^\d{4}$/.test(p)){sfx.no();return say("❌ The PIN must be 4 numbers.");}if(p!==$("lgP2").value.trim()){sfx.no();return say("❌ The two PINs are not the same. Please type them again.");}}
+    say(create?"⏳ Creating your account…":"⏳ Logging in…");$("lgGo").disabled=true;try{const r=await cloudLogin($("lgC").value,$("lgS").value,$("lgP").value,create);sfx.ok();closeWin("wLogin");
       if(r==="ask"){const l=load();openWin("wLgAsk","🌐 A hero on this device",`<p style="margin:0 0 10px">This device has <b>${esc(l.name)}</b> · Lv ${1+Math.floor(l.xp/100)} · ${l.cleared.length}/6. Is this <b>your</b> hero?</p>
           <div class="row"><button class="rbtn gold" id="lgMine">✅ Yes — save it to my account</button><span class="sp"></span><button class="rbtn" id="lgNot">No — create a new hero</button></div>`,{w:440,recenter:true,noClose:true});
         $("lgMine").onclick=()=>{const s=load();s.owner=CL.pid;try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}S=s;cloudPush(true).then(()=>{S=null;});closeWin("wLgAsk");titleScreen();toast("✅ Your hero is saved online now!");};
         $("lgNot").onclick=()=>{try{localStorage.setItem(KEY+"_prev",localStorage.getItem(KEY));localStorage.removeItem(KEY);}catch(e){}closeWin("wLgAsk");titleScreen();};return;}
       titleScreen();toast(r==="cloud"?"🌐 Welcome back! Your online save is ready — tap ⏩ Continue.":"🌐 Logged in! Create your hero — it will be saved online.");}
-    catch(e){sfx.no();say("❌ "+esc(typeof e==="string"?e:cloudErr(e,create)));$("lgIn").disabled=$("lgNew").disabled=false;}};
-  $("lgIn").onclick=()=>go(false);$("lgNew").onclick=()=>go(true);$("lgOff").onclick=()=>{sfx.click();closeWin("wLogin");};}
+    catch(e){sfx.no();say("❌ "+esc(typeof e==="string"?e:cloudErr(e,create)));$("lgGo").disabled=false;}};
+  $("lgGo").onclick=()=>go(nw);$("lgOff").onclick=()=>{sfx.click();closeWin("wLogin");};}
 /* ----- 🧑‍🏫 Teacher dashboard: open the game with  #teacher  at the end of the link ----- */
 function teacherScreen(){openWin("wTeach","🧑‍🏫 Teacher Dashboard",`<div id="tdBody"><p style="margin:0 0 8px">Log in with the <b>teacher account</b> you made in Firebase.</p>
    <label class="lgL">E-mail<input class="ti" id="tdE" autocomplete="username"></label><label class="lgL">Password<input class="ti" id="tdP" type="password" autocomplete="current-password"></label>
